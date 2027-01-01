@@ -1361,7 +1361,8 @@ public final class HomeLayoutNativeEndpointOS4 {
         tweaks[8] = iconScaleCodeFor(iconPercent);
         tweaks[9] = iconEnable;
         DiagLog.i("icon tweak percent=" + iconPercent + " enable=" + iconEnable
-            + " denser=" + GridAutoScale.isDenser());
+            + " denser=" + GridAutoScale.isDenser() + " ratio=" + GridAutoScale.ratio()
+            + " basePercent=" + readInt(values, "home_layout_icon_scale", 70));
         tweaks[10] = readBit(values, "home_layout_recents_hide_clear");
         tweaks[11] = readBit(values, "home_layout_recents_no_clear");
         /* Two fully independent animation controls, each with its own gate and duration ratio.

@@ -68,17 +68,38 @@ object HomeSettingsOS4 : BaseHook() {
     private var titleObserver: ContentObserver? = null
 
     private fun hookTitleSettings() {
-        Activity::class.java.findMethod {
-            name("onCreate")
-            parameterTypes(Bundle::class.java)
-        }.createBeforeHook { param ->
-            val activity = param.thisObject as Activity
-            if (activity.componentName.className != LAUNCHER_ACTIVITY) return@createBeforeHook
+        // Flutter 桌面自己重写了 Launcher.onCreate，只挂 Activity 本体命不中，这里直接挂具体类
+        runCatching {
+            Class.forName(LAUNCHER_ACTIVITY, false, lpparam.classLoader).findMethod {
+                name("onCreate")
+                parameterTypes(Bundle::class.java)
+            }.createBeforeHook { param ->
+                val activity = param.thisObject as? Activity ?: return@createBeforeHook
+                onLauncherCreated(activity)
+            }
+            DiagLog.i("launcher onCreate hooked $LAUNCHER_ACTIVITY")
+        }.onFailure { DiagLog.e("hook launcher onCreate failed", it) }
+
+        // 兜底：没重写 onCreate 的版本
+        runCatching {
+            Activity::class.java.findMethod {
+                name("onCreate")
+                parameterTypes(Bundle::class.java)
+            }.createBeforeHook { param ->
+                val activity = param.thisObject as? Activity ?: return@createBeforeHook
+                if (activity.componentName?.className != LAUNCHER_ACTIVITY) return@createBeforeHook
+                onLauncherCreated(activity)
+            }
+        }.onFailure { DiagLog.e("hook Activity onCreate failed", it) }
+    }
+
+    private fun onLauncherCreated(activity: Activity) {
+        runCatching {
             HomeShakeOS4.install(activity)
             val resolver = activity.applicationContext.contentResolver
             publishTitleSettings(resolver)
             registerTitleObserver(resolver)
-        }
+        }.onFailure { DiagLog.e("launcher created hook body failed", it) }
     }
 
     private fun registerTitleObserver(resolver: ContentResolver) {

@@ -161,8 +161,26 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
         }
     }
 
+    private static int switchProbeCount;
+
+    /** 开关在运行时读，注册时不再用它做条件（早期读到的往往是默认值）。 */
+    private static boolean switchOn() {
+        boolean on;
+        try {
+            on = PrefsBridge.getBoolean("home_title_title_icontitlecustomization_onoff", false);
+        } catch (Throwable t) {
+            on = false;
+        }
+        if (switchProbeCount < 3) {
+            switchProbeCount++;
+            DiagLog.i("title override switch=" + on);
+        }
+        return on;
+    }
+
     /** 命中就打一条 logcat，方便在设备上确认 hook 到底装没装、命中没命中。 */
     private String hit(String packageName) {
+        if (!switchOn()) return null;
         String custom = customTitle(packageName);
         if (custom != null && !custom.isEmpty()) {
             DiagLog.i("title override hit " + packageName + " -> " + custom);
