@@ -20,6 +20,7 @@ import com.PengPaiOS4.app.libhook.base.BaseLoad;
 import com.PengPaiOS4.app.libhook.base.FrameworkHookGate;
 import com.PengPaiOS4.app.libhook.provider.HomeLayoutPrefsSnapshot;
 import com.PengPaiOS4.app.libhook.rules.home.layout.GridAutoScale;
+import com.PengPaiOS4.app.libhook.util.DiagLog;
 import com.PengPaiOS4.app.libhook.provider.HomeShareApkProtocol;
 
 import java.io.FileInputStream;
@@ -1359,6 +1360,8 @@ public final class HomeLayoutNativeEndpointOS4 {
         }
         tweaks[8] = iconScaleCodeFor(iconPercent);
         tweaks[9] = iconEnable;
+        DiagLog.i("icon tweak percent=" + iconPercent + " enable=" + iconEnable
+            + " denser=" + GridAutoScale.isDenser());
         tweaks[10] = readBit(values, "home_layout_recents_hide_clear");
         tweaks[11] = readBit(values, "home_layout_recents_no_clear");
         /* Two fully independent animation controls, each with its own gate and duration ratio.

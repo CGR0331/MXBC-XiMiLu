@@ -24,10 +24,10 @@ import android.content.pm.LauncherActivityInfo;
 import android.content.pm.PackageItemInfo;
 import android.content.pm.PackageManager;
 
-import com.PengPaiOS4.app.common.log.XposedLog;
 import com.PengPaiOS4.app.common.utils.PrefsBridge;
 import com.PengPaiOS4.app.libhook.appbase.mihome.HomeBaseHookNew;
 import com.PengPaiOS4.app.libhook.appbase.mihome.Version;
+import com.PengPaiOS4.app.libhook.util.DiagLog;
 
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -75,22 +75,25 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
         runCatching(() -> findAndHookMethod(
             "android.content.pm.PackageItemInfo", "loadLabel", PackageManager.class,
             new PackageItemLabelHook()));
+        DiagLog.i("title override hook 1/4 PackageItemInfo.loadLabel done");
 
         runCatching(() -> findAndHookMethod(
             "android.content.pm.LauncherActivityInfo", "getLabel",
             new LauncherActivityLabelHook()));
+        DiagLog.i("title override hook 2/4 LauncherActivityInfo.getLabel done");
 
         // 桌面若直接问实现类，也一并拦
         runCatching(() -> findAndHookMethod(
             "android.app.ApplicationPackageManager", "getApplicationLabel",
             ApplicationInfo.class, new ApplicationLabelHook()));
+        DiagLog.i("title override hook 3/4 ApplicationPackageManager.getApplicationLabel done");
 
         runCatching(() -> findAndHookMethod(
             "android.content.pm.ResolveInfo", "loadLabel", PackageManager.class,
             new ResolveLabelHook()));
+        DiagLog.i("title override hook 4/4 ResolveInfo.loadLabel done");
 
-        XposedLog.i(TAG, getPackageName(),
-            "custom app title override installed, entries=" + entries);
+        DiagLog.i("title override installed pkg=" + getPackageName() + " entries=" + entries);
     }
 
     /** 桌面直接调 PackageManager 的实现类时走这里。 */
@@ -103,7 +106,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 String custom = hit(((ApplicationInfo) args[0]).packageName);
                 if (custom != null) param.setResult(custom);
             } catch (Throwable t) {
-                XposedLog.e(TAG, getPackageName(), "getApplicationLabel hook failed", t);
+                DiagLog.e("label hook callback failed", t);
             }
         }
     }
@@ -121,7 +124,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 String custom = hit(info.packageName);
                 if (custom != null) param.setResult(custom);
             } catch (Throwable t) {
-                XposedLog.e(TAG, getPackageName(), "ResolveInfo.loadLabel hook failed", t);
+                DiagLog.e("label hook callback failed", t);
             }
         }
     }
@@ -136,7 +139,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 String custom = hit(((PackageItemInfo) self).packageName);
                 if (custom != null) param.setResult(custom);
             } catch (Throwable t) {
-                XposedLog.e(TAG, getPackageName(), "loadLabel hook failed", t);
+                DiagLog.e("label hook callback failed", t);
             }
         }
     }
@@ -153,7 +156,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 String custom = hit(info.packageName);
                 if (custom != null) param.setResult(custom);
             } catch (Throwable t) {
-                XposedLog.e(TAG, getPackageName(), "getLabel hook failed", t);
+                DiagLog.e("label hook callback failed", t);
             }
         }
     }
@@ -162,7 +165,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
     private String hit(String packageName) {
         String custom = customTitle(packageName);
         if (custom != null && !custom.isEmpty()) {
-            XposedLog.i(TAG, getPackageName(), "custom title hit " + packageName + " -> " + custom);
+            DiagLog.i("title override hit " + packageName + " -> " + custom);
             return custom;
         }
         return null;
@@ -194,7 +197,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
         try {
             body.run();
         } catch (Throwable t) {
-            XposedLog.e(TAG, getPackageName(), "install failed", t);
+            DiagLog.e("install label hook failed", t);
         }
     }
 }
