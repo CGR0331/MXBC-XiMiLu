@@ -34,6 +34,7 @@ import com.PengPaiOS4.app.libhook.app.CorePatch.CorePatch;
 import com.PengPaiOS4.app.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4;
 import com.PengPaiOS4.app.libhook.rules.home.other.NativeHomeHooksOS4;
 import com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleOverrideOS4;
+import com.PengPaiOS4.app.libhook.util.DiagLog;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.FlagSecure;
 import com.PengPaiOS4.app.libhook.rules.systemui.controlcenter.media3.AmbientNativeColorOS4;
 import com.PengPaiOS4.app.libhook.safecrash.CrashMonitor;
@@ -123,6 +124,17 @@ public class XposedInitEntry extends XposedModule {
             EzXposed.initOnModuleLoaded(this, param);
         }
         BaseLoad.init(this);
+        /* 自定义应用标题不依赖任何规则门槛，就在模块入口装。
+         * 必须放在 EzXposed.initOnModuleLoaded 之后：更早的时候 hook 运行时还没接上。 */
+        if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
+            try {
+                DiagLog.i("module entry version=" + getModuleApplicationInfo().versionName
+                    + " code=" + getModuleApplicationInfo().getLongVersionCode()
+                    + " process=" + processName);
+            } catch (Throwable ignored) {
+            }
+            HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE);
+        }
         if (!runtimeInitialized) {
             EzXposed.onTargetReady(this::installCurrentTargetHooks);
             runtimeInitialized = true;
@@ -312,13 +324,6 @@ public class XposedInitEntry extends XposedModule {
     private void probeLauncherNativeEntry() {
         final String name = processName;
         if (name == null || !name.startsWith(LAUNCHER_PACKAGE)) return;
-        /* 自定义应用标题与 native 链路无关，桌面规则又常常因为版本 gate 根本没被选中，
-         * 所以在这里装：模块入口在 launcher 进程启动早期就进来，且不经过任何规则门槛。 */
-        try {
-            HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE);
-        } catch (Throwable t) {
-            ModuleLog.w(LAUNCHER_ENTRY_TAG, "title override install failed", t);
-        }
         if (!supportsNativeHomeHooks()) return;
         try {
             ModuleLog.i(LAUNCHER_ENTRY_TAG,
