@@ -48,6 +48,7 @@ import com.PengPaiOS4.app.libhook.rules.systemframework.mipad.RemoveStylusBlueto
 import com.PengPaiOS4.app.libhook.rules.systemframework.mipad.RestoreEsc;
 import com.PengPaiOS4.app.libhook.rules.systemframework.mipad.SetGestureNeedFingerNum;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.AllowDisableProtectedPackage;
+import com.PengPaiOS4.app.libhook.rules.systemframework.others.AppLabelOverride;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.AllowManageAllNotifications;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.AllowShareApkFrameworkOS4;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.AllowUntrustedTouchForU;
@@ -183,6 +184,7 @@ public class SystemFrameworkB extends BaseLoad {
         initHook(new MiAospImeSystem(), InputMethodConfig.shouldHookAospImeInSystem());
         initHook(new ClipboardWhitelist(), PrefsBridge.getBoolean("system_framework_clipboard_whitelist"));
         initHook(new AllowDisableProtectedPackage(), PrefsBridge.getBoolean("system_framework_allow_disable_protected_package"));
+        initHook(new AppLabelOverride(), PrefsBridge.getBoolean("home_title_title_icontitlecustomization_onoff"));
         initHook(new BypassUnknownSourcesRestrictions(), PrefsBridge.getBoolean("system_framework_bypass_unknown_sources_restrictions"));
         initHook(new BypassForceMiAppStore(), PrefsBridge.getBoolean("system_framework_bypass_force_mi_appstore") || PrefsBridge.getBoolean("system_framework_market_use_detailmini"));
         initHook(new BypassWakePathChecker(), PrefsBridge.getBoolean("system_framework_bypass_wake_path_checker"));
