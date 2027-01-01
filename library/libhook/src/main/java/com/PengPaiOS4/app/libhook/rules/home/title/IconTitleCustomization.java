@@ -107,7 +107,7 @@ public class IconTitleCustomization extends HomeBaseHookNew {
             if (newTitle == null || newTitle.isEmpty()) continue;
 
             setObjectField(shortcut, "mLabel", newTitle);
-            updateIconView(activity, launcher, shortcut);break;
+            updateIconView(activity, launcher, shortcut);
         }
     }
 
