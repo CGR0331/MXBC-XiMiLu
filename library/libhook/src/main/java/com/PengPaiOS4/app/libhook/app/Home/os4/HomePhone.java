@@ -38,8 +38,8 @@ public class HomePhone extends BaseLoad {
         initHook(HomeGestureOS4.INSTANCE, true);
         initHook(new HomePortraitReverse(), PrefsBridge.getBoolean("home_other_portrait_reverse"));
         // OS4 桌面是 Flutter 渲染，老 ShortcutInfo.mLabel 那套传不过去，改在标签查询源头
-        // 无条件安装，开关放到运行时判断：注册阶段读 prefs 常常还是默认值
-        initHook(new HomeTitleOverrideOS4());
+        // 兜底安装（模块入口已装过，这里幂等）：开关在运行时判断
+        HomeTitleOverrideOS4.installEarly("com.miui.home");
         // Java 侧 ShortcutInfo 那条老通路也一并挂上，两路一起兜
         initHook(new IconTitleCustomization(),
             PrefsBridge.getBoolean("home_title_title_icontitlecustomization_onoff"));

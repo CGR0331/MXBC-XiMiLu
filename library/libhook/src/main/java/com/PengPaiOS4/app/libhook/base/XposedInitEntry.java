@@ -33,6 +33,7 @@ import com.PengPaiOS4.app.common.utils.PrefsBridge;
 import com.PengPaiOS4.app.libhook.app.CorePatch.CorePatch;
 import com.PengPaiOS4.app.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4;
 import com.PengPaiOS4.app.libhook.rules.home.other.NativeHomeHooksOS4;
+import com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleOverrideOS4;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.FlagSecure;
 import com.PengPaiOS4.app.libhook.rules.systemui.controlcenter.media3.AmbientNativeColorOS4;
 import com.PengPaiOS4.app.libhook.safecrash.CrashMonitor;
@@ -310,7 +311,15 @@ public class XposedInitEntry extends XposedModule {
 
     private void probeLauncherNativeEntry() {
         final String name = processName;
-        if (name == null || !name.startsWith(LAUNCHER_PACKAGE) || !supportsNativeHomeHooks()) return;
+        if (name == null || !name.startsWith(LAUNCHER_PACKAGE)) return;
+        /* 自定义应用标题与 native 链路无关，桌面规则又常常因为版本 gate 根本没被选中，
+         * 所以在这里装：模块入口在 launcher 进程启动早期就进来，且不经过任何规则门槛。 */
+        try {
+            HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE);
+        } catch (Throwable t) {
+            ModuleLog.w(LAUNCHER_ENTRY_TAG, "title override install failed", t);
+        }
+        if (!supportsNativeHomeHooks()) return;
         try {
             ModuleLog.i(LAUNCHER_ENTRY_TAG,
                 "stage=module-entry pkg=" + LAUNCHER_PACKAGE + " process=" + name);

@@ -49,22 +49,26 @@ import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook;
  *
  * <p>只对开关打开时生效，并且只改设置里点名过的包，其余包原样返回。
  */
-public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
+public class HomeTitleOverrideOS4 {
 
     private static final String PREF_SET_KEY = "home_title_title_icontitlecustomization";
     private static final Pattern TITLE_PATTERN = Pattern.compile(".*฿(.*)฿.*");
 
-    @Version(isPad = false, min = 600000000)
-    private void initOS4Hook() {
-        hookLabelQueries();
+    private static final java.util.concurrent.atomic.AtomicBoolean INSTALLED =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /**
+     * 从模块入口直接安装，绕过桌面规则本身的加载门槛。
+     *
+     * <p>桌面规则（HomePhone.onPackageLoaded）要过设备与 OS 版本的 gate，某些版本上根本不会
+     * 选中，于是这条 hook 从来没被装上。模块入口在 launcher 进程启动早期就会进来，这里装上最稳。
+     */
+    public static void installEarly(String packageName) {
+        if (!INSTALLED.compareAndSet(false, true)) return;
+        hookLabelQueries(packageName);
     }
 
-    @Override
-    public void initBase() {
-        hookLabelQueries();
-    }
-
-    private void hookLabelQueries() {
+    private static void hookLabelQueries(String packageName) {
         int entries = 0;
         try {
             Set<String> set = PrefsBridge.getStringSet(PREF_SET_KEY);
@@ -72,32 +76,32 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
         } catch (Throwable ignored) {
         }
 
-        runCatching(() -> findAndHookMethod(
+        runCatching(() -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
             "android.content.pm.PackageItemInfo", "loadLabel", PackageManager.class,
             new PackageItemLabelHook()));
         DiagLog.i("title override hook 1/4 PackageItemInfo.loadLabel done");
 
-        runCatching(() -> findAndHookMethod(
+        runCatching(() -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
             "android.content.pm.LauncherActivityInfo", "getLabel",
             new LauncherActivityLabelHook()));
         DiagLog.i("title override hook 2/4 LauncherActivityInfo.getLabel done");
 
         // 桌面若直接问实现类，也一并拦
-        runCatching(() -> findAndHookMethod(
+        runCatching(() -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
             "android.app.ApplicationPackageManager", "getApplicationLabel",
             ApplicationInfo.class, new ApplicationLabelHook()));
         DiagLog.i("title override hook 3/4 ApplicationPackageManager.getApplicationLabel done");
 
-        runCatching(() -> findAndHookMethod(
+        runCatching(() -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
             "android.content.pm.ResolveInfo", "loadLabel", PackageManager.class,
             new ResolveLabelHook()));
         DiagLog.i("title override hook 4/4 ResolveInfo.loadLabel done");
 
-        DiagLog.i("title override installed pkg=" + getPackageName() + " entries=" + entries);
+        DiagLog.i("title override installed pkg=" + packageName + " entries=" + entries);
     }
 
     /** 桌面直接调 PackageManager 的实现类时走这里。 */
-    private class ApplicationLabelHook implements IMethodHook {
+    private static class ApplicationLabelHook implements IMethodHook {
         @Override
         public void after(HookParam param) {
             try {
@@ -112,7 +116,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
     }
 
     /** ResolveInfo.loadLabel 内部会转给 ActivityInfo，但有些调用方自己实现，这里直接兜住。 */
-    private class ResolveLabelHook implements IMethodHook {
+    private static class ResolveLabelHook implements IMethodHook {
         @Override
         public void after(HookParam param) {
             try {
@@ -130,7 +134,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
     }
 
     /** PackageItemInfo 覆盖 ApplicationInfo / ActivityInfo / 其它 PackageItemInfo 子类。 */
-    private class PackageItemLabelHook implements IMethodHook {
+    private static class PackageItemLabelHook implements IMethodHook {
         @Override
         public void after(HookParam param) {
             try {
@@ -145,7 +149,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
     }
 
     /** 桌面走 LauncherApps 时会直接问 LauncherActivityInfo。 */
-    private class LauncherActivityLabelHook implements IMethodHook {
+    private static class LauncherActivityLabelHook implements IMethodHook {
         @Override
         public void after(HookParam param) {
             try {
@@ -179,7 +183,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
     }
 
     /** 命中就打一条 logcat，方便在设备上确认 hook 到底装没装、命中没命中。 */
-    private String hit(String packageName) {
+    private static String hit(String packageName) {
         if (!switchOn()) return null;
         String custom = customTitle(packageName);
         if (custom != null && !custom.isEmpty()) {
@@ -211,7 +215,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
         void run() throws Throwable;
     }
 
-    private void runCatching(ThrowingRunnable body) {
+    private static void runCatching(ThrowingRunnable body) {
         try {
             body.run();
         } catch (Throwable t) {
