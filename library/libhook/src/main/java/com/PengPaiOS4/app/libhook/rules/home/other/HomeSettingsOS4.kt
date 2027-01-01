@@ -31,7 +31,6 @@ import com.PengPaiOS4.app.common.log.XposedLog
 import com.PengPaiOS4.app.common.utils.PrefsBridge
 import com.PengPaiOS4.app.libhook.base.BaseHook
 import com.PengPaiOS4.app.libhook.rules.home.gesture.HomeShakeOS4
-import com.PengPaiOS4.app.libhook.rules.home.layout.GridAutoScale
 import io.github.lingqiqi5211.ezhooktool.core.findMethod
 import io.github.lingqiqi5211.ezhooktool.xposed.common.HookParam
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createBeforeHook
@@ -124,8 +123,8 @@ object HomeSettingsOS4 : BaseHook() {
         val sp = readTitleInt(resolver, titleSizeUri, "home_title_font_size", 12)
         val drawerSp = readTitleInt(resolver, drawerTitleSizeUri, "home_drawer_title_font_size", 12)
         val color = readTitleInt(resolver, titleColorUri, "home_title_title_color", -1)
-        NativeHomeHooksOS4.setDesktopTitleSize(GridAutoScale.titleSp(sp))
-        NativeHomeHooksOS4.setDrawerTitleSize(GridAutoScale.titleSp(drawerSp))
+        NativeHomeHooksOS4.setDesktopTitleSize(sp)
+        NativeHomeHooksOS4.setDrawerTitleSize(drawerSp)
         val legacyOverride = color != -1
         val overrideColor = runCatching {
             resolver.query(Uri.parse(titleColorOverrideUri + if (legacyOverride) "1" else "0"), null, null, null, null)
