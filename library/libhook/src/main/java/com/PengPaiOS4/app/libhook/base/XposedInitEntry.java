@@ -124,13 +124,7 @@ public class XposedInitEntry extends XposedModule {
             EzXposed.initOnModuleLoaded(this, param);
         }
         BaseLoad.init(this);
-        /* 自定义应用标题不依赖任何规则门槛，就在模块入口装。
-         * 必须放在 EzXposed.initOnModuleLoaded 之后：更早的时候 hook 运行时还没接上。 */
-        if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
-            DiagLog.i("module entry reached, process=" + processName
-                + " launcherPkg=" + LAUNCHER_PACKAGE);
-            HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE);
-        }
+
         if (!runtimeInitialized) {
             EzXposed.onTargetReady(this::installCurrentTargetHooks);
             runtimeInitialized = true;
@@ -149,6 +143,11 @@ public class XposedInitEntry extends XposedModule {
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
         EzXposed.initOnPackageReady(lpparam);
+        /* 包就绪这一条回调必然执行，hook 运行时也已经在位：自定义应用标题就装在这。 */
+        DiagLog.i("package ready pkg=" + lpparam.getPackageName());
+        if (LAUNCHER_PACKAGE.equals(lpparam.getPackageName())) {
+            HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE, lpparam.getClassLoader());
+        }
     }
 
     @Override

@@ -64,17 +64,22 @@ public class HomeTitleOverrideOS4 {
      * 选中，于是这条 hook 从来没被装上。模块入口在 launcher 进程启动早期就会进来，这里装上最稳。
      */
     public static void installEarly(String packageName) {
+        installEarly(packageName, null);
+    }
+
+    public static void installEarly(String packageName, ClassLoader loader) {
         DiagLog.i("title override installEarly enter pkg=" + packageName
+            + " loader=" + (loader == null ? "default" : loader.getClass().getSimpleName())
             + " already=" + INSTALLED.get());
         if (!INSTALLED.compareAndSet(false, true)) return;
         try {
-            hookLabelQueries(packageName);
+            hookLabelQueries(packageName, loader);
         } catch (Throwable t) {
             DiagLog.e("title override install early crashed: " + t, t);
         }
     }
 
-    private static void hookLabelQueries(String packageName) {
+    private static void hookLabelQueries(String packageName, ClassLoader loader) {
         int entries = 0;
         try {
             Set<String> set = PrefsBridge.getStringSet(PREF_SET_KEY);
@@ -83,20 +88,20 @@ public class HomeTitleOverrideOS4 {
         }
 
         runCatching("hook1 PackageItemInfo.loadLabel", () -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
-            "android.content.pm.PackageItemInfo", "loadLabel", PackageManager.class,
+            resolve("android.content.pm.PackageItemInfo", loader), "loadLabel", PackageManager.class,
             new PackageItemLabelHook()));
 
         runCatching("hook2 LauncherActivityInfo.getLabel", () -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
-            "android.content.pm.LauncherActivityInfo", "getLabel",
+            resolve("android.content.pm.LauncherActivityInfo", loader), "getLabel",
             new LauncherActivityLabelHook()));
 
         // 桌面若直接问实现类，也一并拦
         runCatching("hook3 ApplicationPackageManager.getApplicationLabel", () -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
-            "android.app.ApplicationPackageManager", "getApplicationLabel",
+            resolve("android.app.ApplicationPackageManager", loader), "getApplicationLabel",
             ApplicationInfo.class, new ApplicationLabelHook()));
 
         runCatching("hook4 ResolveInfo.loadLabel", () -> com.PengPaiOS4.app.libhook.base.BaseHook.findAndHookMethod(
-            "android.content.pm.ResolveInfo", "loadLabel", PackageManager.class,
+            resolve("android.content.pm.ResolveInfo", loader), "loadLabel", PackageManager.class,
             new ResolveLabelHook()));
 
         DiagLog.i("title override installed pkg=" + packageName + " entries=" + entries);
@@ -215,6 +220,16 @@ public class HomeTitleOverrideOS4 {
 
     private interface ThrowingRunnable {
         void run() throws Throwable;
+    }
+
+    private static Class<?> resolve(String name, ClassLoader loader) throws ClassNotFoundException {
+        if (loader != null) {
+            try {
+                return Class.forName(name, false, loader);
+            } catch (ClassNotFoundException ignored) {
+            }
+        }
+        return Class.forName(name);
     }
 
     private static void runCatching(String label, ThrowingRunnable body) {
