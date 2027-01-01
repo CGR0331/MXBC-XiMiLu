@@ -19,6 +19,7 @@ import com.PengPaiOS4.app.libhook.base.BaseHook;
 import com.PengPaiOS4.app.libhook.base.BaseLoad;
 import com.PengPaiOS4.app.libhook.base.FrameworkHookGate;
 import com.PengPaiOS4.app.libhook.provider.HomeLayoutPrefsSnapshot;
+import com.PengPaiOS4.app.libhook.rules.home.layout.GridAutoScale;
 import com.PengPaiOS4.app.libhook.provider.HomeShareApkProtocol;
 
 import java.io.FileInputStream;
@@ -1344,8 +1345,20 @@ public final class HomeLayoutNativeEndpointOS4 {
         tweaks[7] = readBoolean(values, "home_layout_fold_grid_enable", false) ? 1 : 0;
         /* Default level 70 = the page's "system default size" level; must match the SeekBar's
          * android:defaultValue and the native kIconScaleCodeDefault (both 0x66 for this level). */
-        tweaks[8] = iconScaleCodeFor(readInt(values, "home_layout_icon_scale", 70));
-        tweaks[9] = readBit(values, "home_layout_icon_scale_enable");
+        int iconPercent = readInt(values, "home_layout_icon_scale", 70);
+        int iconEnable = readBit(values, "home_layout_icon_scale_enable");
+        /* 网格解锁成更密的排布（例如 6x10）时，格子变小但图标尺寸不变，图标会互相压住、
+         * 把底下的标题也盖掉。这里按网格比例自动缩小图标档位；用户手动开了这个开关时
+         * 完全按用户档位走，不覆盖。 */
+        if (iconEnable == 0 && GridAutoScale.isDenser()) {
+            final int auto = GridAutoScale.iconScalePercent(iconPercent);
+            if (auto < iconPercent) {
+                iconPercent = auto;
+                iconEnable = 1;
+            }
+        }
+        tweaks[8] = iconScaleCodeFor(iconPercent);
+        tweaks[9] = iconEnable;
         tweaks[10] = readBit(values, "home_layout_recents_hide_clear");
         tweaks[11] = readBit(values, "home_layout_recents_no_clear");
         /* Two fully independent animation controls, each with its own gate and duration ratio.
