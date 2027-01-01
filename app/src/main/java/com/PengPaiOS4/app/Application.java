@@ -75,7 +75,9 @@ public class Application extends fan.app.Application
         LogManager.init(this, DeviceInfoBuilder::build, null);
         setupCrashHandler();
         com.PengPaiOS4.app.home.runtime.HomeConfigRootClient.start(this);
-        // 桌面（Flutter + Rust，无 dex）只读自己的条目库，自定义标题在应用启动时同步进去。
+        // 自定义标题由系统框架改写 ApplicationInfo.nonLocalizedLabel 生效，
+        // 这里负责导出映射表并盯着 prefs，用户改完设置立即重新导出。
+        com.PengPaiOS4.app.home.title.HomeTitleApplier.watch(this);
         com.PengPaiOS4.app.home.title.HomeTitleApplier.applyAsync(this);
     }
 
