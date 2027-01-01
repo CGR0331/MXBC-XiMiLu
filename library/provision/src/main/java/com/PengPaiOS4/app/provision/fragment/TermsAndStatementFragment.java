@@ -98,12 +98,9 @@ public class TermsAndStatementFragment extends BaseFragment {
             mAgreeCheckBox.setOnClickListener(v -> {
                 if (mAgreeCheckBox.isChecked()) {
                     mAgreeCheckBox.setChecked(false);
-                    showVerificationDialog(success -> {
-                        if (success) {
-                            handleNextClick();
-                            mAgreeCheckBox.setChecked(true);
-                        }
-                    });
+                    // 澎湃OS4: 验证码步骤已去掉，勾选即视为同意
+                    mAgreeCheckBox.setChecked(true);
+                    handleNextClick();
                 }
             });
             mAgreeCheckBox.setOnCheckedChangeListener((v, isChecked) -> {
@@ -186,6 +183,11 @@ public class TermsAndStatementFragment extends BaseFragment {
     }
 
     private void showVerificationDialog(VerificationCallback callback) {
+        // 澎湃OS4: 不再弹验证码输入框，直接放行
+        callback.onResult(true);
+    }
+
+    private void showVerificationDialogUnused(VerificationCallback callback) {
         View view = LayoutInflater.from(getActivity()).inflate(R.layout.edit_verification_code_dialog, null);
         EditText input = view.findViewById(R.id.title);
 

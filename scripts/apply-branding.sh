@@ -57,6 +57,52 @@ if os.path.isfile(g):
     elif right in text:
         print("[ok] app/build.gradle.kts: apkId 已是 PengPaiOS4")
 
+# 4) 去掉首启「协议与声明」的验证码步骤（勾选即同意，不再弹输入框）
+MARK = "澎湃OS4: 验证码步骤已去掉"
+terms = None
+for base, dirs, names in os.walk(os.path.join(root, "library/provision/src/main/java")):
+    dirs[:] = [d for d in dirs if d not in {"build", ".gradle"}]
+    if "TermsAndStatementFragment.java" in names:
+        terms = os.path.join(base, "TermsAndStatementFragment.java")
+        break
+
+if terms and os.path.isfile(terms):
+    text = open(terms, encoding="utf-8").read()
+    if MARK in text:
+        print("[ok] 协议页验证码已是去掉状态")
+    else:
+        old_call = """                    showVerificationDialog(success -> {
+                        if (success) {
+                            handleNextClick();
+                            mAgreeCheckBox.setChecked(true);
+                        }
+                    });"""
+        new_call = """                    // 澎湃OS4: 验证码步骤已去掉，勾选即视为同意
+                    mAgreeCheckBox.setChecked(true);
+                    handleNextClick();"""
+        old_head = "    private void showVerificationDialog(VerificationCallback callback) {"
+        new_head = """    private void showVerificationDialog(VerificationCallback callback) {
+        // 澎湃OS4: 不再弹验证码输入框，直接放行
+        callback.onResult(true);
+    }
+
+    private void showVerificationDialogUnused(VerificationCallback callback) {"""
+        touched = False
+        if old_call in text:
+            text = text.replace(old_call, new_call, 1)
+            touched = True
+        if old_head in text:
+            text = text.replace(old_head, new_head, 1)
+            touched = True
+        if touched:
+            open(terms, "w", encoding="utf-8", newline="").write(text)
+            changed += 1
+            print("[ok] 协议页验证码步骤已去掉")
+        else:
+            print("[warn] 协议页里没找到验证码调用，可能需要手动核对")
+else:
+    print("[warn] 没找到 TermsAndStatementFragment.java")
+
 print(f"[ok] 应用名改动 {changed} 个文件")
 
 # 复核
