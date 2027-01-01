@@ -128,8 +128,7 @@ public class XposedInitEntry extends XposedModule {
             BaseHook.registerApplicationHook(null,
                 context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
             try {
-                com.PengPaiOS4.app.libhook.rules.home.title.HomeLabelProbe
-                    .install(param.getClassLoader());
+                com.PengPaiOS4.app.libhook.rules.home.title.HomeLabelProbe.install(null);
             } catch (Throwable t) {
                 HookDiagnostics.failure("home.labelProbe", "LABEL_PROBE", t);
             }

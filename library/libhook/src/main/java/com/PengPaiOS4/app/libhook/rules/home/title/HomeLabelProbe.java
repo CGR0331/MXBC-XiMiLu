@@ -51,7 +51,9 @@ public final class HomeLabelProbe {
 
     private static void hook(ClassLoader loader, String className, String method, Class<?>[] types) {
         try {
-            Class<?> clazz = Class.forName(className, false, loader);
+            Class<?> clazz = loader != null
+                ? Class.forName(className, false, loader)
+                : Class.forName(className);
             Object[] args = new Object[types.length + 1];
             System.arraycopy(types, 0, args, 0, types.length);
             args[types.length] = new IMethodHook() {
