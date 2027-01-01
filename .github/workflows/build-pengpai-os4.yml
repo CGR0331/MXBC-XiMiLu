@@ -57,7 +57,10 @@ jobs:
           echo "--- build-tools ---"; ls "$SDK/build-tools" || true
           echo "--- ndk ---"; ls "$SDK/ndk" || true
 
-      - name: 生成签名密钥
+      - name: 生成签名密钥与依赖凭证
+        env:
+          GPR_TOKEN: ${{ secrets.GPR_TOKEN }}
+          GPR_USER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
           KS="$GITHUB_WORKSPACE/pengpai.keystore"
@@ -70,8 +73,12 @@ jobs:
             echo "storePassword=android"
             echo "keyAlias=pengpai"
             echo "keyPassword=android"
+            if [ -n "${GPR_TOKEN:-}" ]; then
+              echo "gpr.user=${GPR_USER}"
+              echo "gpr.key=${GPR_TOKEN}"
+            fi
           } > signing.properties
-          cat signing.properties
+          echo "[ok] signing.properties 已写入（含 gpr 凭证: $([ -n "${GPR_TOKEN:-}" ] && echo 是 || echo 否)）"
           echo "KEYSTORE=$KS" >> "$GITHUB_ENV"
 
       - name: Gradle 缓存
