@@ -18,7 +18,7 @@ import android.os.SystemClock;
 import com.PengPaiOS4.app.R;
 import com.PengPaiOS4.app.common.log.AndroidLog;
 import com.PengPaiOS4.app.common.log.LoggerHealthChecker;
-import com.PengPaiOS4.app.expansion.utils.SignUtils;
+import com.sevtinge.hyperceiler.expansion.utils.SignUtils;
 import com.PengPaiOS4.app.libhook.safecrash.CrashScope;
 import com.PengPaiOS4.app.utils.FrameworkStatusManager;
 

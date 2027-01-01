@@ -49,7 +49,7 @@ import com.PengPaiOS4.app.common.log.AndroidLog;
 import com.PengPaiOS4.app.common.log.LoggerHealthChecker;
 import com.PengPaiOS4.app.common.utils.PrefsBridge;
 import com.PengPaiOS4.app.common.utils.api.ProjectApi;
-import com.PengPaiOS4.app.expansion.utils.SignUtils;
+import com.sevtinge.hyperceiler.expansion.utils.SignUtils;
 import com.PengPaiOS4.app.home.banner.HomePageBannerManager;
 
 import java.text.SimpleDateFormat;

@@ -164,6 +164,26 @@ for rel, wrong, right in fixes:
         print(f"[ok] {rel}: 外部依赖坐标还原为 {right}")
     else:
         print(f"[ok] {rel}: 已是 {right}")
+
+# hyperceiler-expansion 这个外部库的类包名仍是上游的，引用要跟着上游走
+dot_wrong, dot_right = new_pkg + ".expansion", old_pkg + ".expansion"
+slash_wrong, slash_right = new_pkg.replace(".", "/") + "/expansion", old_pkg.replace(".", "/") + "/expansion"
+touched = 0
+for base, dirs, names in os.walk(root):
+    dirs[:] = [d for d in dirs if d not in {".git", "build", ".gradle", ".idea", ".cxx", "scripts"}]
+    for name in names:
+        if os.path.splitext(name)[1].lower() in {".png", ".jpg", ".webp", ".so", ".apk", ".jar", ".dex"}:
+            continue
+        path = os.path.join(base, name)
+        try:
+            text = open(path, encoding="utf-8", errors="surrogateescape").read()
+        except OSError:
+            continue
+        if dot_wrong in text or slash_wrong in text:
+            new_text = text.replace(dot_wrong, dot_right).replace(slash_wrong, slash_right)
+            open(path, "w", encoding="utf-8", errors="surrogateescape", newline="").write(new_text)
+            touched += 1
+print(f"[ok] 外部库包引用还原 {touched} 个文件")
 PY2
 
 

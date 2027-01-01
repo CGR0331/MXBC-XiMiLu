@@ -29,7 +29,7 @@ import android.os.Build
 import android.os.Process
 import com.PengPaiOS4.app.common.utils.ShellUtils.checkRootPermission
 import com.PengPaiOS4.app.common.utils.ShellUtils.rootExecCmd
-import com.PengPaiOS4.app.expansion.utils.TokenUtils.getDeviceToken
+import com.sevtinge.hyperceiler.expansion.utils.TokenUtils.getDeviceToken
 import com.PengPaiOS4.app.libhook.utils.api.DeviceHelper.Hardware.isPadDevice
 import com.PengPaiOS4.app.libhook.utils.api.PropUtils.getProp
 import com.PengPaiOS4.app.libhook.utils.hookapi.LazyClass.clazzMiuiBuild
