@@ -54,6 +54,7 @@ public class AppLabelOverride extends BaseHook {
 
     private static final String TAG = "PP4LabelSys";
     private static final String[] SOURCES = {
+        "/data/user/0/com.PengPaiOS4.app/pengpai_titles.txt",
         "/data/system/pengpai_titles.txt",
         "/data/local/tmp/pengpai_titles.txt"
     };
