@@ -1,6 +1,5 @@
 package com.PengPaiOS4.app.libhook.rules.home.title;
 
-import android.app.ApplicationPackageManager;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageItemInfo;
 import android.content.pm.PackageManager;
@@ -14,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook;
-import io.github.lingqiqi5211.ezhooktool.xposed.java.HookParam;
+import io.github.lingqiqi5211.ezhooktool.xposed.common.HookParam;
 
 /**
  * 标签查询探针兼改写器。
