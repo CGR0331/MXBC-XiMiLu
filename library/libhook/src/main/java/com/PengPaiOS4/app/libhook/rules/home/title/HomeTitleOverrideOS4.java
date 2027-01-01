@@ -73,7 +73,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
             "android.content.pm.LauncherActivityInfo", "getLabel",
             new LauncherActivityLabelHook()));
 
-        XposedLog.i(TAG, lpparam.packageName, "custom app title override installed");
+        XposedLog.i(TAG, getPackageName(), "custom app title override installed");
     }
 
     /** PackageItemInfo 覆盖 ApplicationInfo / ActivityInfo / 其它 PackageItemInfo 子类。 */
@@ -86,7 +86,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 String custom = customTitle(((PackageItemInfo) self).packageName);
                 if (custom != null && !custom.isEmpty()) param.setResult(custom);
             } catch (Throwable t) {
-                XposedLog.e(TAG, lpparam.packageName, "loadLabel hook failed", t);
+                XposedLog.e(TAG, getPackageName(), "loadLabel hook failed", t);
             }
         }
     }
@@ -103,7 +103,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 String custom = customTitle(info.packageName);
                 if (custom != null && !custom.isEmpty()) param.setResult(custom);
             } catch (Throwable t) {
-                XposedLog.e(TAG, lpparam.packageName, "getLabel hook failed", t);
+                XposedLog.e(TAG, getPackageName(), "getLabel hook failed", t);
             }
         }
     }
@@ -134,7 +134,7 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
         try {
             body.run();
         } catch (Throwable t) {
-            XposedLog.e(TAG, lpparam == null ? "com.miui.home" : lpparam.packageName, "install failed", t);
+            XposedLog.e(TAG, getPackageName(), "install failed", t);
         }
     }
 }
