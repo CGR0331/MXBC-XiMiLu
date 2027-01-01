@@ -1266,6 +1266,10 @@ public final class HomeLayoutNativeEndpointOS4 {
         decodeGeometryKnobs(values, enabled, deltas);
         decodeIndicatorMode(values, enabled, deltas);
         final int[] tweaks = decodeTweaks(values);
+        // 桌面渲染只读自己的条目库，而它没有 dex，标签层 hook 全部无效；
+        // 这里在每次布局都会经过的快照构造里把自定义标题写进库里（幂等，已在位就跳过）。
+        com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleDatabaseWriter
+            .syncFromSnapshotValues(values);
         final int color = readInt(values, "home_title_title_color", -1);
         final boolean overrideColor = readBoolean(values, HomeLayoutPrefsSnapshot.TITLE_COLOR_OVERRIDE_KEY, color != -1);
         final int[] title = {

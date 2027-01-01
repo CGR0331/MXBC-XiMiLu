@@ -102,6 +102,149 @@ public final class HomeTitleDatabaseWriter {
     }
 
     /**
+     * 直接吃桌面布局快照里的自定义标题包，解析后按需写库。
+     *
+     * <p>调用点是 native 每次布局都会走的快照构造，必定执行；写库前先比对库里的现值，
+     * 已经在位就什么都不做，因此不会形成「写库 → 重启 → 又写库」的循环。</p>
+     *
+     * @return 是否真的写入并触发了桌面重启
+     */
+    public static boolean syncFromSnapshotValues(java.util.Map<String, Object> values) {
+        try {
+            if (values == null) return false;
+            Object packet = values.get(KEY_SET);
+            if (!(packet instanceof String)) return false;
+            Object onoff = values.get(KEY_ONOFF);
+            if (onoff instanceof Boolean && !((Boolean) onoff)) return false;
+            String[][] parsed = com.PengPaiOS4.app.libhook.provider.HomeLayoutPrefsSnapshot
+                .customTitles((String) packet);
+            if (parsed == null || parsed.length == 0) return false;
+            Map<String, String> mappings = new LinkedHashMap<>();
+            for (String[] row : parsed) {
+                if (row == null || row.length != 2) continue;
+                mappings.put(row[0], row[1]);
+            }
+            if (mappings.isEmpty()) return false;
+            Context context = currentApplication();
+            if (context == null) return false;
+            return applyIfNeeded(context, mappings);
+        } catch (Throwable t) {
+            Log.w(TAG, "sync failed", t);
+            return false;
+        }
+    }
+
+    private static Context currentApplication() {
+        try {
+            Class<?> activityThread = Class.forName("android.app.ActivityThread");
+            Object app = activityThread.getMethod("currentApplication").invoke(null);
+            if (app instanceof Context) return (Context) app;
+        } catch (Throwable ignored) {
+            // 拿不到上下文就跳过这一轮。
+        }
+        return null;
+    }
+
+    /** 库里已经是目标标题就直接返回，不重复写入。 */
+    private static boolean alreadyApplied(SQLiteDatabase db, Map<String, String> mappings) {
+        boolean withLabel = hasColumn(db, "favorites", "label");
+        Cursor cursor = null;
+        try {
+            for (Map.Entry<String, String> entry : mappings.entrySet()) {
+                String sql = withLabel
+                    ? "select count(*) from favorites where intent like ? and title=? and label=?"
+                    : "select count(*) from favorites where intent like ? and title=?";
+                String like = "%component=" + entry.getKey() + "/%";
+                cursor = withLabel
+                    ? db.rawQuery(sql, new String[]{like, entry.getValue(), entry.getValue()})
+                    : db.rawQuery(sql, new String[]{like, entry.getValue()});
+                int count = cursor.moveToFirst() ? cursor.getInt(0) : 0;
+                cursor.close();
+                cursor = null;
+                if (count <= 0) return false;
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    /**
+     * 比对后按需写库；写入成功则在几秒后让桌面重启一次，让新标题在本次开机内就显示。
+     */
+    public static boolean applyIfNeeded(Context context, Map<String, String> mappings) {
+        File dbFile = findLauncherDatabase(context);
+        if (dbFile == null) {
+            Log.w(TAG, "launcher database not found");
+            return false;
+        }
+        SQLiteDatabase db = null;
+        int updated = 0;
+        try {
+            db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READWRITE);
+            if (alreadyApplied(db, mappings)) {
+                Log.i(TAG, "already applied, nothing to do");
+                return false;
+            }
+            boolean withLabel = hasColumn(db, "favorites", "label");
+            for (Map.Entry<String, String> entry : mappings.entrySet()) {
+                String like = "%component=" + entry.getKey() + "/%";
+                try {
+                    if (withLabel) {
+                        db.execSQL("update favorites set title=?, label=? where intent like ?",
+                            new Object[]{entry.getValue(), entry.getValue(), like});
+                    } else {
+                        db.execSQL("update favorites set title=? where intent like ?",
+                            new Object[]{entry.getValue(), like});
+                    }
+                    updated++;
+                } catch (Throwable t) {
+                    Log.w(TAG, "update failed pkg=" + entry.getKey(), t);
+                }
+            }
+            try {
+                db.rawQuery("pragma wal_checkpoint(TRUNCATE)", null).close();
+            } catch (Throwable ignored) {
+                // 桌面还持有连接时 checkpoint 会失败，写入本身已提交。
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "open launcher database failed", t);
+            return false;
+        } finally {
+            if (db != null) {
+                try {
+                    db.close();
+                } catch (Throwable ignored) {
+                    // 忽略关闭异常。
+                }
+            }
+        }
+        Log.i(TAG, "applied=" + updated + "/" + mappings.size() + " db=" + dbFile.getName());
+        if (updated > 0) {
+            restartLauncherLater();
+            return true;
+        }
+        return false;
+    }
+
+    /** 延后几秒结束桌面进程，让内核把新库读进内存；桌面是 home，系统会立即重建它。 */
+    private static void restartLauncherLater() {
+        Thread restarter = new Thread(() -> {
+            try {
+                Thread.sleep(4000);
+                Runtime.getRuntime().exec(new String[]{"sh", "-c", "am force-stop com.miui.home"}).waitFor();
+                Log.i(TAG, "launcher restart requested");
+            } catch (Throwable t) {
+                Log.w(TAG, "launcher restart failed", t);
+            }
+        }, "PengPaiTitleRestart");
+        restarter.setDaemon(true);
+        restarter.start();
+    }
+
+    /**
      * 应用所有自定义标题。可重复调用：只按包名 update，不改动任何位置、图标与 id。
      *
      * @return 实际写入的条目数，失败返回 -1
