@@ -35,6 +35,7 @@ public final class HomeLabelProbe {
     }
 
     public static void install(ClassLoader loader) {
+        android.util.Log.i("PP4Entry", "probe.install enter already=" + INSTALLED.get());
         if (!INSTALLED.compareAndSet(false, true)) return;
         try {
             MAPPING = HomeTitleDatabaseWriter.readMappings();
@@ -42,6 +43,7 @@ public final class HomeLabelProbe {
             Log.w(TAG, "read mapping failed", t);
         }
         Log.i(TAG, "install begin entries=" + MAPPING.size());
+        android.util.Log.i("PP4Entry", "probe.install begin entries=" + MAPPING.size());
         hook(loader, "android.content.pm.PackageItemInfo", "loadLabel", new Class<?>[]{PackageManager.class});
         hook(loader, "android.content.pm.LauncherActivityInfo", "getLabel", new Class<?>[0]);
         hook(loader, "android.app.ApplicationPackageManager", "getApplicationLabel",
@@ -68,8 +70,10 @@ public final class HomeLabelProbe {
             };
             BaseHook.findAndHookMethod(clazz, method, args);
             Log.i(TAG, "hooked " + className + "#" + method);
+            android.util.Log.i("PP4Entry", "hooked " + className + "#" + method);
         } catch (Throwable t) {
             Log.w(TAG, "hook failed " + className + "#" + method + " : " + t);
+            android.util.Log.w("PP4Entry", "hook failed " + className + "#" + method + " : " + t);
         }
     }
 

@@ -98,6 +98,7 @@ public class XposedInitEntry extends XposedModule {
     }
 
     private void initModule(@NonNull ModuleLoadedParam param) {
+        android.util.Log.i("PP4Entry", "onModuleLoaded process=" + param.getProcessName());
         initializeRuntime(param, true);
     }
 
@@ -110,6 +111,7 @@ public class XposedInitEntry extends XposedModule {
      */
     private void initializeRuntime(@NonNull ModuleLoadedParam param, boolean initializeEzXposed) {
         processName = param.getProcessName();
+        android.util.Log.i("PP4Entry", "runtime processName=" + processName);
         try { HookDiagnostics.bootstrap(processName,getModuleApplicationInfo().sourceDir); } catch (Throwable ignored) { /* observation only */ }
         try {
             initPrefs();
@@ -124,18 +126,20 @@ public class XposedInitEntry extends XposedModule {
         }
         /* 桌面自定义标题与标签探针：紧跟在 hook 运行时之后装，
          * 不能放到 BaseLoad.init 后面——那条内部一旦抛异常，后面的入口全部不执行。 */
-        if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
-            try {
-                android.util.Log.i("PengPaiOS4Label",
-                    "entry reached process=" + processName + " pkg=" + LAUNCHER_PACKAGE);
+        try {
+            boolean launcher = processName != null && processName.contains(LAUNCHER_PACKAGE);
+            android.util.Log.i("PP4Entry", "install step launcher=" + launcher
+                + " process=" + processName);
+            if (launcher) {
                 com.PengPaiOS4.app.libhook.rules.home.title.HomeLabelProbe.install(null);
+                android.util.Log.i("PP4Entry", "probe installed");
                 BaseHook.registerApplicationHook(null,
                     context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
-                android.util.Log.i("PengPaiOS4Label", "install sequence done");
-            } catch (Throwable t) {
-                android.util.Log.e("PengPaiOS4Label", "install failed: " + t, t);
-                HookDiagnostics.failure("home.labelProbe", "LABEL_PROBE", t);
+                android.util.Log.i("PP4Entry", "attach hook registered");
             }
+        } catch (Throwable t) {
+            android.util.Log.e("PP4Entry", "install failed", t);
+            HookDiagnostics.failure("home.labelProbe", "LABEL_PROBE", t);
         }
         BaseLoad.init(this);
         if (!runtimeInitialized) {
@@ -153,6 +157,8 @@ public class XposedInitEntry extends XposedModule {
     @Override
     public void onPackageReady(@NonNull PackageReadyParam lpparam) {
         super.onPackageReady(lpparam);
+        android.util.Log.i("PP4Entry", "onPackageReady pkg=" + lpparam.getPackageName()
+            + " first=" + lpparam.isFirstPackage());
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
         EzXposed.initOnPackageReady(lpparam);
