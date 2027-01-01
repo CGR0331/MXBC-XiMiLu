@@ -44,6 +44,19 @@ for rel, key in targets:
     changed += 1
     print(f"[ok] {rel}: {key} -> {app_name}")
 
+# APK 文件名前缀
+g = os.path.join(root, "app/build.gradle.kts")
+if os.path.isfile(g):
+    text = open(g, encoding="utf-8").read()
+    wrong = 'val apkId = "%s"' % old_brand
+    right = 'val apkId = "PengPaiOS4"'
+    if wrong in text:
+        open(g, "w", encoding="utf-8", newline="").write(text.replace(wrong, right))
+        changed += 1
+        print("[ok] app/build.gradle.kts: apkId -> PengPaiOS4")
+    elif right in text:
+        print("[ok] app/build.gradle.kts: apkId 已是 PengPaiOS4")
+
 print(f"[ok] 应用名改动 {changed} 个文件")
 
 # 复核
