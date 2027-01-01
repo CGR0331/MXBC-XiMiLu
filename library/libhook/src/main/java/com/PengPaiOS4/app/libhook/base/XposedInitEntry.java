@@ -127,12 +127,8 @@ public class XposedInitEntry extends XposedModule {
         /* 自定义应用标题不依赖任何规则门槛，就在模块入口装。
          * 必须放在 EzXposed.initOnModuleLoaded 之后：更早的时候 hook 运行时还没接上。 */
         if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
-            try {
-                DiagLog.i("module entry version=" + getModuleApplicationInfo().versionName
-                    + " code=" + getModuleApplicationInfo().getLongVersionCode()
-                    + " process=" + processName);
-            } catch (Throwable ignored) {
-            }
+            DiagLog.i("module entry reached, process=" + processName
+                + " launcherPkg=" + LAUNCHER_PACKAGE);
             HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE);
         }
         if (!runtimeInitialized) {
