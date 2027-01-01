@@ -1861,7 +1861,11 @@ bool ensure_runtime_features() {
         }
         if(g_runtime_features.icon&&__atomic_load_n(&hc_title_custom_enabled,__ATOMIC_ACQUIRE)) {
             g_runtime_features.dock_title=home_layout::features::dock_title_feature(*code);
-            if(g_runtime_features.dock_title)g_runtime_features.custom_title=home_layout::features::custom_title_feature(*code,*g_runtime_features.icon,*g_runtime_features.dock_title);
+            /* dock 标题特征在部分桌面版本上已经找不到；自定义标题仍然要能装，所以 dock 缺失也继续。 */
+            g_runtime_features.custom_title=home_layout::features::custom_title_feature(
+                *code,*g_runtime_features.icon,
+                g_runtime_features.dock_title?*g_runtime_features.dock_title
+                    : home_layout::features::DockTitleFeature{});
         }
         // Folder dimension objects and Observer widgets are cached during the
         // same first layout as ordinary icons. A worker-only hook can install
@@ -1939,8 +1943,10 @@ bool ensure_runtime_features() {
     found.magic=home_layout::features::animation_magic_feature(*code);
     found.widget=home_layout::features::widget_scale_feature(*code);
     found.dock_title=home_layout::features::dock_title_feature(*code);
-    if(found.icon&&found.dock_title)found.custom_title=home_layout::features::custom_title_feature(
-        *code,*found.icon,*found.dock_title,found.dart_strings);
+    if(found.icon)found.custom_title=home_layout::features::custom_title_feature(
+        *code,*found.icon,
+        found.dock_title?*found.dock_title:home_layout::features::DockTitleFeature{},
+        found.dart_strings);
     __android_log_print(found.recent?ANDROID_LOG_INFO:ANDROID_LOG_WARN,kTag,
         "recents executable contracts available=%d sites=%zu reason=%s; unique producer/consumer/allocator graph without symbols",
         bool(found.recent),found.recent?found.recent->sites.size():0,recent_failure?recent_failure:"ready");
