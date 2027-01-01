@@ -19,7 +19,6 @@
 package com.PengPaiOS4.app.libhook.rules.home.layout
 
 import com.PengPaiOS4.app.common.utils.PrefsBridge
-import com.PengPaiOS4.app.libhook.util.DiagLog
 
 /**
  * 网格解锁后自动缩放图标与标题。
@@ -48,9 +47,6 @@ object GridAutoScale {
     /** 缩放系数下限，避免极端网格把图标压成点。 */
     private const val MIN_RATIO = 0.5f
 
-    @Volatile
-    private var lastLogged = -1f
-
     @JvmStatic
     fun ratio(): Float {
         if (!runCatching { PrefsBridge.getBoolean("home_layout_unlock_grids_new") }.getOrDefault(false)) {
@@ -61,12 +57,7 @@ object GridAutoScale {
         var ratio = 1f
         if (cellX > DEFAULT_CELL_X) ratio = minOf(ratio, DEFAULT_CELL_X.toFloat() / cellX)
         if (cellY > DEFAULT_CELL_Y) ratio = minOf(ratio, DEFAULT_CELL_Y.toFloat() / cellY)
-        val result = ratio.coerceIn(MIN_RATIO, 1f)
-        if (result != lastLogged) {
-            lastLogged = result
-            DiagLog.i("grid auto scale ratio=$result cellX=$cellX cellY=$cellY")
-        }
-        return result
+        return ratio.coerceIn(MIN_RATIO, 1f)
     }
 
     /** 是否需要自动缩放（网格比默认更密）。 */

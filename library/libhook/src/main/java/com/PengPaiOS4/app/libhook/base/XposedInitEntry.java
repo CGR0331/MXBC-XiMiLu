@@ -31,10 +31,9 @@ import com.PengPaiOS4.app.common.log.ModuleLog;
 import com.PengPaiOS4.app.common.log.XposedLog;
 import com.PengPaiOS4.app.common.utils.PrefsBridge;
 import com.PengPaiOS4.app.libhook.app.CorePatch.CorePatch;
+import com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleDatabaseWriter;
 import com.PengPaiOS4.app.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4;
 import com.PengPaiOS4.app.libhook.rules.home.other.NativeHomeHooksOS4;
-import com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleOverrideOS4;
-import com.PengPaiOS4.app.libhook.util.DiagLog;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.FlagSecure;
 import com.PengPaiOS4.app.libhook.rules.systemui.controlcenter.media3.AmbientNativeColorOS4;
 import com.PengPaiOS4.app.libhook.safecrash.CrashMonitor;
@@ -124,7 +123,6 @@ public class XposedInitEntry extends XposedModule {
             EzXposed.initOnModuleLoaded(this, param);
         }
         BaseLoad.init(this);
-
         if (!runtimeInitialized) {
             EzXposed.onTargetReady(this::installCurrentTargetHooks);
             runtimeInitialized = true;
@@ -143,11 +141,39 @@ public class XposedInitEntry extends XposedModule {
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
         EzXposed.initOnPackageReady(lpparam);
-        /* 包就绪这一条回调必然执行，hook 运行时也已经在位：自定义应用标题就装在这。 */
-        DiagLog.i("package ready pkg=" + lpparam.getPackageName());
         if (LAUNCHER_PACKAGE.equals(lpparam.getPackageName())) {
-            HomeTitleOverrideOS4.installEarly(LAUNCHER_PACKAGE, lpparam.getClassLoader());
+            applyLauncherCustomTitles();
         }
+    }
+
+    /**
+     * 桌面（Flutter + Rust，无 dex）的图标标题只认自己的条目库，
+     * 在它读库之前把设置里的自定义标题写进去。
+     */
+    private void applyLauncherCustomTitles() {
+        try {
+            initPrefs();
+        } catch (Throwable t) {
+            HookDiagnostics.failure("module.preferences", "PREFERENCES", t);
+        }
+        Context application = currentApplication();
+        if (application == null) return;
+        try {
+            HomeTitleDatabaseWriter.apply(application);
+        } catch (Throwable t) {
+            HookDiagnostics.failure("home.titleDb", "TITLE_DB", t);
+        }
+    }
+
+    private static Context currentApplication() {
+        try {
+            Class<?> activityThread = Class.forName("android.app.ActivityThread");
+            Object app = activityThread.getMethod("currentApplication").invoke(null);
+            if (app instanceof Context) return (Context) app;
+        } catch (Throwable ignored) {
+            // 拿不到就跳过这次写入，下次桌面启动再试。
+        }
+        return null;
     }
 
     @Override
@@ -318,8 +344,7 @@ public class XposedInitEntry extends XposedModule {
 
     private void probeLauncherNativeEntry() {
         final String name = processName;
-        if (name == null || !name.startsWith(LAUNCHER_PACKAGE)) return;
-        if (!supportsNativeHomeHooks()) return;
+        if (name == null || !name.startsWith(LAUNCHER_PACKAGE) || !supportsNativeHomeHooks()) return;
         try {
             ModuleLog.i(LAUNCHER_ENTRY_TAG,
                 "stage=module-entry pkg=" + LAUNCHER_PACKAGE + " process=" + name);

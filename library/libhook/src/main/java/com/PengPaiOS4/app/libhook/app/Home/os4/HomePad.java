@@ -25,8 +25,6 @@ import com.PengPaiOS4.app.libhook.rules.home.HomePortraitReverse;
 import com.PengPaiOS4.app.libhook.rules.home.gesture.HomeGestureOS4;
 import com.PengPaiOS4.app.libhook.rules.home.other.HomeSettingsOS4;
 import com.PengPaiOS4.app.libhook.rules.home.other.NativeHomeHooksOS4;
-import com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleOverrideOS4;
-import com.PengPaiOS4.app.libhook.rules.home.title.IconTitleCustomization;
 
 @HookBase(targetPackage = "com.miui.home", deviceType = 1, minOSVersion = 4.0F)
 public class HomePad extends BaseLoad {
@@ -37,11 +35,5 @@ public class HomePad extends BaseLoad {
         // OS4 dock background is installed by SystemFrameworkB (HomeDockWindow).
         initHook(HomeGestureOS4.INSTANCE, true);
         initHook(new HomePortraitReverse(), PrefsBridge.getBoolean("home_other_portrait_reverse"));
-        // OS4 桌面是 Flutter 渲染，老 ShortcutInfo.mLabel 那套传不过去，改在标签查询源头
-        // 兜底安装（模块入口已装过，这里幂等）：开关在运行时判断
-        HomeTitleOverrideOS4.installEarly("com.miui.home");
-        // Java 侧 ShortcutInfo 那条老通路也一并挂上，两路一起兜
-        initHook(new IconTitleCustomization(),
-            PrefsBridge.getBoolean("home_title_title_icontitlecustomization_onoff"));
     }
 }

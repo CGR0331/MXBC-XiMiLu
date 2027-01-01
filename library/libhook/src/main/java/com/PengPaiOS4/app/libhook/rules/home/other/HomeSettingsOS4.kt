@@ -32,7 +32,6 @@ import com.PengPaiOS4.app.common.utils.PrefsBridge
 import com.PengPaiOS4.app.libhook.base.BaseHook
 import com.PengPaiOS4.app.libhook.rules.home.gesture.HomeShakeOS4
 import com.PengPaiOS4.app.libhook.rules.home.layout.GridAutoScale
-import com.PengPaiOS4.app.libhook.util.DiagLog
 import io.github.lingqiqi5211.ezhooktool.core.findMethod
 import io.github.lingqiqi5211.ezhooktool.xposed.common.HookParam
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createBeforeHook
@@ -68,38 +67,17 @@ object HomeSettingsOS4 : BaseHook() {
     private var titleObserver: ContentObserver? = null
 
     private fun hookTitleSettings() {
-        // Flutter 桌面自己重写了 Launcher.onCreate，只挂 Activity 本体命不中，这里直接挂具体类
-        runCatching {
-            Class.forName(LAUNCHER_ACTIVITY, false, lpparam.classLoader).findMethod {
-                name("onCreate")
-                parameterTypes(Bundle::class.java)
-            }.createBeforeHook { param ->
-                val activity = param.thisObject as? Activity ?: return@createBeforeHook
-                onLauncherCreated(activity)
-            }
-            DiagLog.i("launcher onCreate hooked $LAUNCHER_ACTIVITY")
-        }.onFailure { DiagLog.e("hook launcher onCreate failed", it) }
-
-        // 兜底：没重写 onCreate 的版本
-        runCatching {
-            Activity::class.java.findMethod {
-                name("onCreate")
-                parameterTypes(Bundle::class.java)
-            }.createBeforeHook { param ->
-                val activity = param.thisObject as? Activity ?: return@createBeforeHook
-                if (activity.componentName?.className != LAUNCHER_ACTIVITY) return@createBeforeHook
-                onLauncherCreated(activity)
-            }
-        }.onFailure { DiagLog.e("hook Activity onCreate failed", it) }
-    }
-
-    private fun onLauncherCreated(activity: Activity) {
-        runCatching {
+        Activity::class.java.findMethod {
+            name("onCreate")
+            parameterTypes(Bundle::class.java)
+        }.createBeforeHook { param ->
+            val activity = param.thisObject as Activity
+            if (activity.componentName.className != LAUNCHER_ACTIVITY) return@createBeforeHook
             HomeShakeOS4.install(activity)
             val resolver = activity.applicationContext.contentResolver
             publishTitleSettings(resolver)
             registerTitleObserver(resolver)
-        }.onFailure { DiagLog.e("launcher created hook body failed", it) }
+        }
     }
 
     private fun registerTitleObserver(resolver: ContentResolver) {
@@ -148,8 +126,6 @@ object HomeSettingsOS4 : BaseHook() {
         val color = readTitleInt(resolver, titleColorUri, "home_title_title_color", -1)
         NativeHomeHooksOS4.setDesktopTitleSize(GridAutoScale.titleSp(sp))
         NativeHomeHooksOS4.setDrawerTitleSize(GridAutoScale.titleSp(drawerSp))
-        DiagLog.i("publish title desktop=" + GridAutoScale.titleSp(sp)
-            + " drawer=" + GridAutoScale.titleSp(drawerSp) + " raw=" + sp + "/" + drawerSp)
         val legacyOverride = color != -1
         val overrideColor = runCatching {
             resolver.query(Uri.parse(titleColorOverrideUri + if (legacyOverride) "1" else "0"), null, null, null, null)

@@ -143,13 +143,7 @@ inline bool string_allocator(const home_dynamic::Body& b,uint32_t& tag,int32_t& 
     }
     if(models!=1)return {};
     unsigned titles=0;
-    /* 8.01.03.339 这类版本里 dock 标题的构造图样已经变了（运行时发现结果为 dock_title=0），
-     * 原先只认 dock.builders，一旦它为空整条自定义标题就直接返回空。
-     * 这里退一步：dock 候选为空时，把应用图标函数自身也当作候选去扫标题字符串写入点。 */
-    std::vector<DockTitleBuilderFeature> candidates;
-    for(const auto& builder:dock.builders)candidates.push_back(builder);
-    if(candidates.empty()){DockTitleBuilderFeature self{};self.va=icon.app;candidates.push_back(self);}
-    for(const auto& candidate:candidates) {
+    for(const auto& candidate:dock.builders) {
     const uint32_t shortcut=candidate.va;Body text;
     int32_t root=0;if(!code.body(shortcut,text)||!receiver_slot(text,3,root))continue;
     uint32_t model_field=0;unsigned model_paths=0;
