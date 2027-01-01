@@ -151,6 +151,29 @@ public final class HomeTitleDatabaseWriter {
     }
 
     /**
+     * 进程刚起来（Application.attach）时从模块配置里读，直接写库。
+     *
+     * <p>这条不依赖桌面布局，是启动最早的一次机会；布局快照那条留作兜底。</p>
+     */
+    public static boolean applyFromPrefs(Context context) {
+        Log.i(TAG, "attach sync begin");
+        if (context == null) {
+            Log.w(TAG, "attach sync skipped: no context");
+            return false;
+        }
+        Map<String, String> mappings;
+        try {
+            mappings = readMappings();
+        } catch (Throwable t) {
+            Log.w(TAG, "attach sync read prefs failed", t);
+            return false;
+        }
+        Log.i(TAG, "attach sync mappings=" + mappings.size());
+        if (mappings.isEmpty()) return false;
+        return applyIfNeeded(context, mappings);
+    }
+
+    /**
      * 直接吃桌面布局快照里的自定义标题包，解析后按需写库。
      *
      * <p>调用点是 native 每次布局都会走的快照构造，必定执行；写库前先比对库里的现值，

@@ -123,6 +123,11 @@ public class XposedInitEntry extends XposedModule {
             EzXposed.initOnModuleLoaded(this, param);
         }
         BaseLoad.init(this);
+        /* 桌面的自定义标题：进程一起来就写一次库（不依赖布局，布局快照那条作兜底）。 */
+        if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
+            BaseHook.registerApplicationHook(null,
+                context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
+        }
         if (!runtimeInitialized) {
             EzXposed.onTargetReady(this::installCurrentTargetHooks);
             runtimeInitialized = true;
