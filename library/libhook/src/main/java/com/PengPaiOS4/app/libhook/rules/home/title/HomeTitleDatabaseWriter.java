@@ -66,6 +66,12 @@ public final class HomeTitleDatabaseWriter {
 
     /** 桌面自己的条目库，文件名随网格变化（launcher6x10.db / launcher5x6.db …）。 */
     /** 桌面把条目库放在 device-encrypted 分区，这里把几种可能的落点都试一遍。 */
+    private static final String[] CANDIDATE_FILES = {
+        "/data/user_de/0/com.miui.home/databases/launcher6x10.db",
+        "/data/user_de/0/com.miui.home/databases/launcher5x6.db",
+        "/data/user/0/com.miui.home/databases/launcher6x10.db",
+        "/data/data/com.miui.home/databases/launcher6x10.db",
+    };
     private static final String[] CANDIDATE_DIRS = {
         "/data/user_de/0/com.miui.home/databases",
         "/data/user/0/com.miui.home/databases",
@@ -75,38 +81,55 @@ public final class HomeTitleDatabaseWriter {
     private static final java.util.concurrent.atomic.AtomicBoolean SCAN_REPORTED =
         new java.util.concurrent.atomic.AtomicBoolean(false);
 
-    private static File scanDir(File dir, boolean report) {
-        if (dir == null || !dir.isDirectory()) {
-            if (report) Log.i(TAG, "not a directory: " + dir);
-            return null;
-        }
+    private static File newestLauncherDb(File dir, StringBuilder trace) {
         File[] files = dir.listFiles((d, name) ->
             name.startsWith("launcher") && name.endsWith(".db"));
         if (files == null || files.length == 0) {
-            if (report) Log.i(TAG, "no launcher*.db in " + dir);
+            trace.append(dir).append("=empty;");
             return null;
         }
         File newest = files[0];
         for (File f : files) {
             if (f.lastModified() > newest.lastModified()) newest = f;
         }
-        if (report) Log.i(TAG, "launcher database = " + newest.getAbsolutePath());
+        trace.append(dir).append("=hit;");
         return newest;
     }
 
     private static File findLauncherDatabase(Context context) {
-        boolean report = SCAN_REPORTED.compareAndSet(false, true);
+        StringBuilder trace = new StringBuilder();
+        for (String path : CANDIDATE_FILES) {
+            File file = new File(path);
+            if (file.isFile()) {
+                trace.append(path).append("=file;");
+                return file;
+            }
+            trace.append(path).append("=no;");
+        }
         for (String path : CANDIDATE_DIRS) {
-            File found = scanDir(new File(path), report);
+            File dir = new File(path);
+            if (!dir.isDirectory()) {
+                trace.append(path).append("=nodir;");
+                continue;
+            }
+            File found = newestLauncherDb(dir, trace);
             if (found != null) return found;
         }
         try {
             Context de = context.createDeviceProtectedStorageContext();
             File probe = de.getDatabasePath("probe.db");
-            File found = scanDir(probe.getParentFile(), report);
-            if (found != null) return found;
+            File dir = probe.getParentFile();
+            if (dir != null && dir.isDirectory()) {
+                File found = newestLauncherDb(dir, trace);
+                if (found != null) return found;
+            } else {
+                trace.append("ctxdb=nodir;");
+            }
         } catch (Throwable t) {
-            if (report) Log.w(TAG, "device protected database path unavailable", t);
+            trace.append("ctxdb=err(").append(t.getClass().getSimpleName()).append(");");
+        }
+        if (SCAN_REPORTED.compareAndSet(false, true)) {
+            Log.w(TAG, "launcher database not found; tried " + trace);
         }
         return null;
     }
@@ -152,7 +175,10 @@ public final class HomeTitleDatabaseWriter {
             }
             if (mappings.isEmpty()) return false;
             Context context = currentApplication();
-            if (context == null) return false;
+            if (context == null) {
+                Log.w(TAG, "no application context");
+                return false;
+            }
             return applyIfNeeded(context, mappings);
         } catch (Throwable t) {
             Log.w(TAG, "sync failed", t);
@@ -202,10 +228,8 @@ public final class HomeTitleDatabaseWriter {
      */
     public static boolean applyIfNeeded(Context context, Map<String, String> mappings) {
         File dbFile = findLauncherDatabase(context);
-        if (dbFile == null) {
-            Log.w(TAG, "launcher database not found");
-            return false;
-        }
+        if (dbFile == null) return false;
+        Log.i(TAG, "using " + dbFile.getAbsolutePath());
         SQLiteDatabase db = null;
         int updated = 0;
         try {
