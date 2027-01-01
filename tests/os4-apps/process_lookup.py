@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-fragment = ROOT / "app/src/main/java/com/sevtinge/hyperceiler/settings/development/DevelopmentKillFragment.java"
+fragment = ROOT / "app/src/main/java/com/PengPaiOS4/app/settings/development/DevelopmentKillFragment.java"
 src = fragment.read_text(encoding="utf-8")
 query = src[src.index("    private ArrayList<String> pidAndPkg("):src.index("    private boolean killPackage(")]
 start = src.index('case "prefs_key_development_kill_find_process"')

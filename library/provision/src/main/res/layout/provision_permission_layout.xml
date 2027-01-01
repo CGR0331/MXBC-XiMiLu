@@ -26,7 +26,7 @@
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/miuix_theme_padding_horizontal_common">
 
-        <com.sevtinge.hyperceiler.provision.widget.PermissionItemView
+        <com.PengPaiOS4.app.provision.widget.PermissionItemView
             android:id="@+id/network"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
@@ -41,18 +41,18 @@
             android:text="@string/provision_set_permission_later"
             android:textSize="13sp" />
 
-        <com.sevtinge.hyperceiler.provision.widget.PermissionItemView
+        <com.PengPaiOS4.app.provision.widget.PermissionItemView
             android:id="@+id/root"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <com.sevtinge.hyperceiler.provision.widget.PermissionItemView
+        <com.PengPaiOS4.app.provision.widget.PermissionItemView
             android:id="@+id/installed_apps"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp" />
 
-        <com.sevtinge.hyperceiler.provision.widget.PermissionItemView
+        <com.PengPaiOS4.app.provision.widget.PermissionItemView
             android:id="@+id/lsp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

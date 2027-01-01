@@ -6,13 +6,13 @@ val statusBarFollowBuildAvailable = providers.gradleProperty("statusBarFollow").
 val statusBarFollowServerBuildAvailable = providers.gradleProperty("statusBarFollowServer").map(String::toBoolean).getOrElse(false)
 
 android {
-    namespace = "com.sevtinge.hyperceiler.common"
+    namespace = "com.PengPaiOS4.app.common"
     compileSdk = 37
 
     defaultConfig {
         minSdk = 35
 
-        buildConfigField("String", "APP_MODULE_ID", "\"com.sevtinge.hyperceiler\"")
+        buildConfigField("String", "APP_MODULE_ID", "\"com.PengPaiOS4.app\"")
         buildConfigField("boolean", "STATUS_BAR_FOLLOW_AVAILABLE", "true")
         buildConfigField("boolean", "STATUS_BAR_FOLLOW_SERVER_AVAILABLE", "true")
     }

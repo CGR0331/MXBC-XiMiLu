@@ -4,13 +4,13 @@
 from pathlib import Path
 import sys
 
-PACKAGE = 'com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.icon.all'
+PACKAGE = 'com.PengPaiOS4.app.libhook.rules.systemui.statusbar.icon.all'
 BAR = 'com.android.systemui.statusbar.'
 EZ = 'io.github.lingqiqi5211.ezhooktool.xposed.'
 TYPES = {
     'android.view.ViewGroup': 'class ViewGroup {}',
     'android.util.Log': 'class Log { public static int d(String tag, String message) { return 0; } }',
-    'com.sevtinge.hyperceiler.libhook.BuildConfig': 'class BuildConfig { public static final boolean DEBUG = true; }',
+    'com.PengPaiOS4.app.libhook.BuildConfig': 'class BuildConfig { public static final boolean DEBUG = true; }',
     BAR + 'views.MiuiStatusIconContainer': '''class MiuiStatusIconContainer extends ViewGroup {
         public final List<String> added = new ArrayList<>();
         public void addIgnoredSlots(List<String> slots) { added.addAll(slots); }
@@ -35,7 +35,7 @@ TYPES = {
         public boolean isIconVisible() { return true; }
     }''',
     BAR + 'pipeline.wifi.ui.view.ModernStatusBarWifiView': 'class ModernStatusBarWifiView extends ModernStatusBarView {}',
-    'com.sevtinge.hyperceiler.common.utils.PrefsBridge': '''class PrefsBridge {
+    'com.PengPaiOS4.app.common.utils.PrefsBridge': '''class PrefsBridge {
         public static int mode;
         public static int getStringAsInt(String key, int fallback) {
             assert key.equals("system_ui_status_bar_icon_wifi") && fallback == 0;
@@ -58,7 +58,7 @@ TYPES = {
         public Throwable getThrowable() { return error; }
         public void setResult(Object value) { writes++; result = value; }
     }''',
-    'com.sevtinge.hyperceiler.libhook.base.BaseHook': '''abstract class BaseHook {
+    'com.PengPaiOS4.app.libhook.base.BaseHook': '''abstract class BaseHook {
         public abstract void init();
         public static final Map<String, IMethodHook> hooks = new HashMap<>();
         public static int attempts, failAt, removed, errors;
@@ -232,8 +232,8 @@ import {BAR}pipeline.wifi.ui.view.ModernStatusBarWifiView;
 import {EZ}common.HookParam;
 import {EZ}java.IMethodHook;
 import io.github.libxposed.api.XposedInterface.HookHandle;
-import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
-import static com.sevtinge.hyperceiler.libhook.base.BaseHook.*;
+import com.PengPaiOS4.app.common.utils.PrefsBridge;
+import static com.PengPaiOS4.app.libhook.base.BaseHook.*;
 '''
     root = Path(sys.argv[1])
     root.mkdir()

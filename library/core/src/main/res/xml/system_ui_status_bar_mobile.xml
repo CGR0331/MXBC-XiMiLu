@@ -92,12 +92,12 @@
 
     <PreferenceCategory android:title="@string/system_ui_status_bar_strong_toast_layout">
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.systemui.statusbar.MobileNetworkTypeSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.systemui.statusbar.MobileNetworkTypeSettings"
             android:key="prefs_key_system_ui_status_bar_mobile_type"
             android:title="@string/system_ui_status_bar_mobile_type_single_title" />
 
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.systemui.statusbar.DoubleLineNetworkSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.systemui.statusbar.DoubleLineNetworkSettings"
             android:key="prefs_key_system_ui_statusbar_iconmanage_mobile_network"
             android:title="@string/system_ui_statusbar_iconmanage_mobile_network_title" />
 

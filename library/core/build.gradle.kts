@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "com.sevtinge.hyperceiler.core"
+    namespace = "com.PengPaiOS4.app.core"
     compileSdk = 37
 
     defaultConfig {
         minSdk = 35
 
-        buildConfigField("String", "APP_MODULE_ID", "\"com.sevtinge.hyperceiler\"")
+        buildConfigField("String", "APP_MODULE_ID", "\"com.PengPaiOS4.app\"")
     }
 
     buildFeatures {

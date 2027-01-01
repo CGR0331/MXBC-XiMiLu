@@ -125,7 +125,7 @@ void acquire() {
     // Keep the producer alive through the returned Client's full lifetime;
     // no assumption that the opaque SDK Client is independent of its resolver.
     resolver_owner=resolver;
-    constexpr std::string_view authority="com.sevtinge.hyperceiler.provider.sharedprefs";
+    constexpr std::string_view authority="com.PengPaiOS4.app.provider.sharedprefs";
     auto reply=api->acquire(resolver,StringRef{authority.data(),authority.size()});
     const auto bytes=std::as_writable_bytes(std::span(reply.words));const auto& layout=api->contract;
     const auto tag=std::to_integer<uint8_t>(bytes[layout.tag]);

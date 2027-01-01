@@ -211,7 +211,7 @@
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.sevtinge.hyperceiler.crash.Service" />
+                <action android:name="com.PengPaiOS4.app.crash.Service" />
             </intent-filter>
         </service>
 

@@ -19,7 +19,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     app:myLocation="@string/security_center_hyperos">
-    <com.sevtinge.hyperceiler.prefs.LayoutPreference
+    <com.PengPaiOS4.app.prefs.LayoutPreference
         android:enabled="false"
         android:key="prefs_key_security_unsupported"
         android:layout="@layout/headtip_warn"
@@ -27,24 +27,24 @@
 
     <PreferenceCategory>
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.securitycenter.ApplicationsSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.securitycenter.ApplicationsSettings"
             android:title="@string/security_center_app_title" />
 
-        <com.sevtinge.hyperceiler.prefs.XmlPreference
+        <com.PengPaiOS4.app.prefs.XmlPreference
             android:title="@string/security_center_battery_title"
             app:inflatedXml="@xml/security_center_battery"/>
 
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.securitycenter.PrivacySafetySettings"
+            android:fragment="com.PengPaiOS4.app.hooker.securitycenter.PrivacySafetySettings"
             android:key="prefs_key_security_center_privacy_safety"
             android:title="@string/security_center_privacy_title" />
 
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.securitycenter.SidebarSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.securitycenter.SidebarSettings"
             android:title="@string/security_center_newbox_title" />
 
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.securitycenter.OtherSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.securitycenter.OtherSettings"
             android:title="@string/security_center_other_title" />
 
     </PreferenceCategory>

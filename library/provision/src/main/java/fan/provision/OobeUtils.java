@@ -27,12 +27,12 @@ import android.content.res.Configuration;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.LayoutDirection;
-import com.sevtinge.hyperceiler.common.log.ModuleLog;
+import com.PengPaiOS4.app.common.log.ModuleLog;
 import android.view.View;
 import android.view.Window;
 import android.widget.Toast;
 
-import com.sevtinge.hyperceiler.provision.R;
+import com.PengPaiOS4.app.provision.R;
 
 import java.security.SecureRandom;
 import java.util.Locale;
@@ -102,7 +102,7 @@ public class OobeUtils {
             .apply();
         try {
             context.getContentResolver().notifyChange(
-                android.net.Uri.parse("content://com.sevtinge.hyperceiler.provider.sharedprefs/pref/boolean/" + KEY_ALLOW_HOOK),
+                android.net.Uri.parse("content://com.PengPaiOS4.app.provider.sharedprefs/pref/boolean/" + KEY_ALLOW_HOOK),
                 null);
         } catch (Throwable ignored) {
         }

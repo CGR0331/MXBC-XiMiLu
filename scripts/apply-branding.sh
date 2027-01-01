@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# 把对外显示名 HyperCeiler 换成 澎湃OS4（构建期在源码树里做，幂等）
+#
+# 两处：
+#   library/core/src/main/res/values/strings_app.xml  app_name          -> APK 的 label
+#   library/libhook/src/main/res/values/strings.xml   library_app_name  -> hook 侧显示名
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+APP_NAME="${HYP_APP_NAME:-澎湃OS4}"
+# 旧品牌名拆两段，避免脚本自身被替换
+OLD_BRAND="${HYP_OLD_BRAND:-Hyper}""Ceiler"
+
+python3 - "$ROOT" "$APP_NAME" "$OLD_BRAND" <<'PY'
+import os
+import re
+import sys
+
+root, app_name, old_brand = sys.argv[1:4]
+
+targets = [
+    ("library/core/src/main/res/values/strings_app.xml", "app_name"),
+    ("library/libhook/src/main/res/values/strings.xml", "library_app_name"),
+]
+
+changed = 0
+for rel, key in targets:
+    path = os.path.join(root, rel)
+    if not os.path.isfile(path):
+        print(f"[warn] 缺少文件 {rel}")
+        continue
+    text = open(path, encoding="utf-8").read()
+    pattern = re.compile(r'(<string name="' + re.escape(key) + r'"[^>]*>)' + re.escape(old_brand) + r'(</string>)')
+    new, n = pattern.subn(lambda m: m.group(1) + app_name + m.group(2), text)
+    if n == 0:
+        if f">{app_name}</string>" in text and f'name="{key}"' in text:
+            print(f"[ok] {rel}: {key} 已是 {app_name}")
+        else:
+            print(f"[warn] {rel}: 没找到 {key} 的 {old_brand} 写法")
+        continue
+    open(path, "w", encoding="utf-8", newline="").write(new)
+    changed += 1
+    print(f"[ok] {rel}: {key} -> {app_name}")
+
+print(f"[ok] 应用名改动 {changed} 个文件")
+
+# 复核
+bad = []
+for rel, key in targets:
+    path = os.path.join(root, rel)
+    if not os.path.isfile(path):
+        continue
+    line = [ln for ln in open(path, encoding="utf-8") if f'name="{key}"' in ln]
+    if not line or app_name not in line[0]:
+        bad.append(rel)
+if bad:
+    print("[error] 复核失败：", ", ".join(bad))
+    sys.exit(1)
+print("[ok] 复核：两处显示名都已是 " + app_name)
+PY
+
+echo "[ok] 应用名改造完成"

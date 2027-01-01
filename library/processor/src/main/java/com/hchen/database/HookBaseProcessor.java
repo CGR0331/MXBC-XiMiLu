@@ -47,7 +47,7 @@ public class HookBaseProcessor extends AbstractProcessor {
         if (++count > 1) return true;
 
         try (Writer writer = processingEnv.getFiler()
-            .createSourceFile("com.sevtinge.hyperceiler.libhook.base.DataBase")
+            .createSourceFile("com.PengPaiOS4.app.libhook.base.DataBase")
             .openWriter()) {
 
             writeHeader(writer);
@@ -80,7 +80,7 @@ public class HookBaseProcessor extends AbstractProcessor {
 
                  * Copyright (C) 2023-2026 HyperCeiler Contributions
                  */
-                package com.sevtinge.hyperceiler.libhook.base;
+                package com.PengPaiOS4.app.libhook.base;
 
                 import java.util.HashMap;
 

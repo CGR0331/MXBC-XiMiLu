@@ -39,7 +39,7 @@ fun loadPropertiesFromFile(fileName: String): Properties? =
     }
 
 android {
-    namespace = "com.sevtinge.hyperceiler"
+    namespace = "com.PengPaiOS4.app"
     compileSdk = 37
     compileSdkMinor = 0
     buildToolsVersion = "37.0.0"

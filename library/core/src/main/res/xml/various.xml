@@ -21,13 +21,13 @@
     app:myLocation="@string/various">
     <PreferenceCategory>
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.various.AlertDialogSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.various.AlertDialogSettings"
             android:key="prefs_key_various_dialog"
             android:title="@string/various_dialog_title"
             app:isPreferenceVisible="true" />
 
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.various.AOSPSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.various.AOSPSettings"
             android:key="prefs_key_various_open_aosp_something"
             android:summary="@string/various_open_aosp_something_desc"
             android:title="@string/various_open_aosp_something_title" />

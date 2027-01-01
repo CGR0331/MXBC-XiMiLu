@@ -4,7 +4,7 @@
 #include <atomic>
 #include <memory>
 namespace home_extra_gestures {
-inline constexpr std::string_view owner_descriptor="com.sevtinge.hyperceiler.home.IExtraGestureOwner";
+inline constexpr std::string_view owner_descriptor="com.PengPaiOS4.app.home.IExtraGestureOwner";
 inline constexpr int32_t owner_revoke=1,action_query=3,action_ack=0x48474541;
 struct LeaseSignal {std::atomic_bool revoked{false};std::atomic<uint64_t> notices{0};};
 struct Lease {

@@ -4,12 +4,12 @@
     <application>
         <provider
             android:name=".provider.HomeDockGlassProvider"
-            android:authorities="com.sevtinge.hyperceiler.provider.homeglass"
+            android:authorities="com.PengPaiOS4.app.provider.homeglass"
             android:process=":home_glass"
             android:exported="true" />
         <provider
             android:name=".provider.SharedPrefsProvider"
-            android:authorities="com.sevtinge.hyperceiler.provider.sharedprefs"
+            android:authorities="com.PengPaiOS4.app.provider.sharedprefs"
             android:defaultToDeviceProtectedStorage="true"
             android:directBootAware="true"
             android:exported="true"

@@ -11,5 +11,5 @@
 #   public *;
 #}
 
--keep class com.sevtinge.hyperceiler.provision.activity.** { *; }
--keep class com.sevtinge.hyperceiler.provision.fragment.** { *; }
+-keep class com.PengPaiOS4.app.provision.activity.** { *; }
+-keep class com.PengPaiOS4.app.provision.fragment.** { *; }

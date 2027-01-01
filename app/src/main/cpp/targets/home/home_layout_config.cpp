@@ -72,7 +72,7 @@ void wake_config_worker() {
 }
 
 const AIBinder_Class* config_observer_class() {
-    static const auto* type = AIBinder_Class_define("com.sevtinge.hyperceiler.home.ConfigObserver",
+    static const auto* type = AIBinder_Class_define("com.PengPaiOS4.app.home.ConfigObserver",
         [](void*) -> void* { return new ConfigObserver; },
         [](void* state) { delete static_cast<ConfigObserver*>(state); },
         [](AIBinder* binder, transaction_code_t code, const AParcel* input, AParcel*) -> binder_status_t {
@@ -1069,7 +1069,7 @@ bool query_config(Config &result, bool on_change) {
 
 #if defined(__ANDROID__) && !defined(HYPERCEILER_HYOS_BACKEND)
 extern "C" JNIEXPORT void JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_HomeLayoutLocalRuntime_nativeBegin(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_HomeLayoutLocalRuntime_nativeBegin(
         JNIEnv *, jclass) {
     std::lock_guard<std::mutex> lock(g_process_config.mutex);
     if(g_process_config.local_owned&&g_process_config.local_source!=1)return;
@@ -1077,7 +1077,7 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_HomeLayoutLocalRuntime_na
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_HomeLayoutLocalRuntime_nativePublish(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_HomeLayoutLocalRuntime_nativePublish(
         JNIEnv *env, jclass, jobject java_parcel, jlong revision) {
     if (java_parcel == nullptr) return JNI_FALSE;
     AParcel *parcel = AParcel_fromJavaParcel(env, java_parcel);

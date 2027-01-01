@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-src=../../library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/rules/systemui/statusbar/icon/all
+src=../../library/libhook/src/main/java/com/PengPaiOS4/app/libhook/rules/systemui/statusbar/icon/all
 python3 -B wifi_icon.py "$work/src"
 javac --release 21 -encoding UTF-8 -d "$work" "$work/src/"*.java "$src/WifiIconOS4.java" "$src/MiuiWifiGroups.java"
-java -ea -cp "$work" com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.icon.all.WifiTest
+java -ea -cp "$work" com.PengPaiOS4.app.libhook.rules.systemui.statusbar.icon.all.WifiTest

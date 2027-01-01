@@ -3,7 +3,7 @@ plugins {
 }
 android {
 
-    namespace = "com.sevtinge.hyperceiler.provision"
+    namespace = "com.PengPaiOS4.app.provision"
     compileSdk = 37
 
     defaultConfig {

@@ -14,10 +14,10 @@
 -keep class androidx.preference.** { *; }
 
 # --- HyperCeiler ---
--keep class com.sevtinge.hyperceiler.hooker.** { *; }
--keep class com.sevtinge.hyperceiler.sub.** { *; }
--keep class com.sevtinge.hyperceiler.holiday.** { *; }
--keep class * extends com.sevtinge.hyperceiler.common.base.BasePreferenceFragment { *; }
+-keep class com.PengPaiOS4.app.hooker.** { *; }
+-keep class com.PengPaiOS4.app.sub.** { *; }
+-keep class com.PengPaiOS4.app.holiday.** { *; }
+-keep class * extends com.PengPaiOS4.app.common.base.BasePreferenceFragment { *; }
 
 # --- UI / fan ---
 -keep class fan.** { *; }

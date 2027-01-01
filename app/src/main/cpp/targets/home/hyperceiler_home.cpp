@@ -430,7 +430,7 @@ void hyperceiler_home_after_startup() {
 #endif
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeConfigure(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeConfigure(
     JNIEnv *, jobject, jboolean high_device_level, jboolean disable_prestart,
     jboolean soft_glass) {
     if (native_installation_blocked()) return native_status();
@@ -455,21 +455,21 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_native
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeFlushLogs(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeFlushLogs(
     JNIEnv *, jobject) {
     nhk::native_log::flush();
     return native_status();
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeStatus(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeStatus(
     JNIEnv *, jobject) {
     return native_status();
 }
 
 #ifndef HYPERCEILER_HYOS_BACKEND
 extern "C" JNIEXPORT void JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetBackGesture(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetBackGesture(
     JNIEnv *, jobject, jint height, jint width) {
     if (native_installation_blocked() || !is_launcher_process()
             || height < 10 || height > 100 || width < 100 || width > 400) return;
@@ -485,7 +485,7 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_native
 // pushed in explicitly: without this a launcher inside the module's scope keeps its health worker
 // (measured at 22% of a core before the A-group fixes) running for a Dock nobody enabled.
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetDockEnabled(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetDockEnabled(
     JNIEnv *, jobject, jboolean enabled) {
     if (native_installation_blocked()) return native_status();
 #ifdef HYPERCEILER_DOCK_NATIVE_MOTION
@@ -495,7 +495,7 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_native
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetDesktopTitleSize(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetDesktopTitleSize(
     JNIEnv *, jobject, jint sp) {
     if (native_installation_blocked()) return native_status();
     if (is_launcher_process() && sp >= 0 && sp <= 20) {
@@ -508,7 +508,7 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_native
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetDrawerTitleSize(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetDrawerTitleSize(
     JNIEnv *, jobject, jint sp) {
     if (native_installation_blocked()) return native_status();
     if (is_launcher_process() && sp >= 0 && sp <= 20) {
@@ -521,7 +521,7 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_native
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetTitleColor(
+Java_com_PengPaiOS4_app_libhook_rules_home_other_NativeHomeHooksOS4_nativeSetTitleColor(
     JNIEnv *, jobject, jint argb, jboolean force_white) {
     if (native_installation_blocked()) return native_status();
     if (is_launcher_process()) {

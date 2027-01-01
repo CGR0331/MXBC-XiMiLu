@@ -121,7 +121,7 @@ struct Owned {
 using Parcel=std::unique_ptr<AParcel,decltype(&AParcel_delete)>;
 using Binder=std::unique_ptr<AIBinder,decltype(&AIBinder_decStrong)>;
 const AIBinder_Class* owner_class() {
-    static const auto* type=AIBinder_Class_define("com.sevtinge.hyperceiler.home.GlassOwner",[](void* data){return data;},[](void*){},
+    static const auto* type=AIBinder_Class_define("com.PengPaiOS4.app.home.GlassOwner",[](void* data){return data;},[](void*){},
         [](AIBinder*,transaction_code_t,const AParcel*,AParcel*)->binder_status_t{return STATUS_UNKNOWN_TRANSACTION;});
     return type;
 }
@@ -211,7 +211,7 @@ std::unique_ptr<Client> Client::open(void* context,std::string& reason,Failure* 
         state->api->drop(contract.delete_resolver)};
     if(!state->resolver.value){reason="Resolver unavailable";return {};}
     const std::string_view authority=destination==Destination::glass
-        ?"com.sevtinge.hyperceiler.provider.homeglass":"com.sevtinge.hyperceiler.provider.sharedprefs";
+        ?"com.PengPaiOS4.app.provider.homeglass":"com.PengPaiOS4.app.provider.sharedprefs";
     auto reply=reinterpret_cast<Reply(*)(void*,StringRef)>(state->api->address(contract.acquire))(
         state->resolver.value,{authority.data(),authority.size()});
     const auto bytes=std::as_bytes(std::span(reply.words));const auto tag=std::to_integer<uint8_t>(bytes[contract.tag]);

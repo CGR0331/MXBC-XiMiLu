@@ -4,12 +4,12 @@
 set -eu
 
 root=$(dirname "$0")/../..
-rule=$root/library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/rules/securitycenter/beauty/BeautyLightAuto.kt
+rule=$root/library/libhook/src/main/java/com/PengPaiOS4/app/libhook/rules/securitycenter/beauty/BeautyLightAuto.kt
 work=$(mktemp -d)
 trap 'rm -f "$work"/*.kt "$work/test.jar" && rmdir "$work"' EXIT
 
 cat > "$work/PrefsBridge.kt" <<'KOTLIN'
-package com.sevtinge.hyperceiler.common.utils
+package com.PengPaiOS4.app.common.utils
 object PrefsBridge {
     var face = false
     var auto = false
@@ -95,7 +95,7 @@ class DexKitBridge {
 KOTLIN
 
 cat > "$work/BaseHook.kt" <<'KOTLIN'
-package com.sevtinge.hyperceiler.libhook.base
+package com.PengPaiOS4.app.libhook.base
 import org.luckypray.dexkit.DexKitBridge
 import java.lang.reflect.Method
 abstract class BaseHook {
@@ -113,8 +113,8 @@ abstract class BaseHook {
 KOTLIN
 
 cat > "$work/Test.kt" <<'KOTLIN'
-import com.sevtinge.hyperceiler.common.utils.PrefsBridge
-import com.sevtinge.hyperceiler.libhook.rules.securitycenter.beauty.BeautyLightAuto as Rule
+import com.PengPaiOS4.app.common.utils.PrefsBridge
+import com.PengPaiOS4.app.libhook.rules.securitycenter.beauty.BeautyLightAuto as Rule
 import com.miui.gamebooster.utils.Utility
 import org.luckypray.dexkit.Candidate
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.installed

@@ -3,7 +3,7 @@
 # 使用 Kotlin 命令行编译器运行主机回归，无需手机。
 set -euo pipefail
 cd "$(dirname "$0")"
-src=../../library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/rules/securitycenter/battery
+src=../../library/libhook/src/main/java/com/PengPaiOS4/app/libhook/rules/securitycenter/battery
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cat > "$work/Manager.kt" <<'EOF'

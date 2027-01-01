@@ -56,7 +56,7 @@ dependencyResolutionManagement {
                 }
             } else {
                 content {
-                    includeGroup("com.sevtinge.hyperceiler")
+                    includeGroup("com.PengPaiOS4.app")
                     includeGroup("fan.miuix")
                 }
             }

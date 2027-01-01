@@ -254,7 +254,7 @@ void attach_java_bridge(JavaVM *vm, JNIEnv *env) noexcept {
     if (vm == nullptr || env == nullptr) return;
     install_android_sinks();
     if (env->ExceptionCheck()) env->ExceptionClear();
-    jclass local = env->FindClass("com/sevtinge/hyperceiler/common/log/NativeLogBridge");
+    jclass local = env->FindClass("com/PengPaiOS4/app/common/log/NativeLogBridge");
     if (local == nullptr) {
         if (env->ExceptionCheck()) env->ExceptionClear();
         return;

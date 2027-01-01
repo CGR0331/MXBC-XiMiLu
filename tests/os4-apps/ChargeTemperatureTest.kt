@@ -3,8 +3,8 @@ package com.miui.powercenter.nightcharge
 
 import android.content.Context
 import android.content.Intent
-import com.sevtinge.hyperceiler.libhook.rules.securitycenter.battery.BatteryTemperature
-import com.sevtinge.hyperceiler.libhook.rules.securitycenter.battery.ChargeTemperatureUpdates
+import com.PengPaiOS4.app.libhook.rules.securitycenter.battery.BatteryTemperature
+import com.PengPaiOS4.app.libhook.rules.securitycenter.battery.ChargeTemperatureUpdates
 import java.util.Locale
 import kotlin.concurrent.thread
 

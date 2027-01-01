@@ -23,7 +23,7 @@ std::mutex signal_lock;
 int64_t now(){timespec t{};return clock_gettime(CLOCK_MONOTONIC,&t)==0?int64_t(t.tv_sec)*1000+t.tv_nsec/1000000:0;}
 struct Cookie {void(*wake)();std::atomic_bool active{true};explicit Cookie(void(*callback)()):wake(callback){}};
 const AIBinder_Class* listener_class() {
-    static auto* type=AIBinder_Class_define("com.sevtinge.hyperceiler.home.UnlockTransition",[](void* data){return data;},
+    static auto* type=AIBinder_Class_define("com.PengPaiOS4.app.home.UnlockTransition",[](void* data){return data;},
         [](void* data){delete static_cast<Cookie*>(data);},
         [](AIBinder* binder,transaction_code_t code,const AParcel* input,AParcel*)->binder_status_t {
             auto* cookie=static_cast<Cookie*>(AIBinder_getUserData(binder));

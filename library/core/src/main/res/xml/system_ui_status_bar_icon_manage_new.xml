@@ -200,7 +200,7 @@
             android:title="@string/system_ui_status_bar_battery_icon" />
 
         <Preference
-            android:fragment="com.sevtinge.hyperceiler.hooker.systemui.statusbar.BatteryStyleSettings"
+            android:fragment="com.PengPaiOS4.app.hooker.systemui.statusbar.BatteryStyleSettings"
             android:title="@string/system_ui_status_bar_battery_style_title" />
 
     </PreferenceCategory>

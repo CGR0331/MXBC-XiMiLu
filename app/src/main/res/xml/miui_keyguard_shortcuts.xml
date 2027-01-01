@@ -3,8 +3,8 @@
     <intent
         android:icon="@drawable/ic_hyperceiler_settings_v130"
         android:name="@string/app_name"
-        android:targetPackage="com.sevtinge.hyperceiler"
+        android:targetPackage="com.PengPaiOS4.app"
         android:action="android.intent.action.VIEW"
-        android:targetClass="com.sevtinge.hyperceiler.ui.SplashActivity"
+        android:targetClass="com.PengPaiOS4.app.ui.SplashActivity"
         android:tag="HYPERCEILER" />
 </config>

@@ -13,14 +13,14 @@ lsparanoid {
 }
 
 android {
-    namespace = "com.sevtinge.hyperceiler.libhook"
+    namespace = "com.PengPaiOS4.app.libhook"
     compileSdk = 37
 
     defaultConfig {
         minSdk = 35
         consumerProguardFiles("diagnostics-rules.pro")
 
-        buildConfigField("String", "APP_MODULE_ID", "\"com.sevtinge.hyperceiler\"")
+        buildConfigField("String", "APP_MODULE_ID", "\"com.PengPaiOS4.app\"")
     }
 
     buildFeatures {

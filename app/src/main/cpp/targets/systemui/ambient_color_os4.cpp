@@ -175,7 +175,7 @@ bool initialize() {
 } // namespace ambient_os4
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_sevtinge_hyperceiler_libhook_rules_systemui_controlcenter_media3_AmbientNativeColorOS4_nativeResolve(
+Java_com_PengPaiOS4_app_libhook_rules_systemui_controlcenter_media3_AmbientNativeColorOS4_nativeResolve(
     JNIEnv* env,jclass,jintArray pixels,jint width,jint height) {
     if(env->ExceptionCheck()||!pixels||width<=0||height<=0)return 0;
     const int64_t count=static_cast<int64_t>(width)*height;

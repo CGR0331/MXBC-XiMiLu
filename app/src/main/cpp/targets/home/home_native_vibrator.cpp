@@ -153,7 +153,7 @@ bool hc_native_vibrator_ready() {
             (!binding||!AIBinder_associateClass(service.get(),binding)))service.reset();
     }
     if(!token) {
-        static const auto* binding=binder_class("com.sevtinge.hyperceiler.home.IRecentsVibrationToken");
+        static const auto* binding=binder_class("com.PengPaiOS4.app.home.IRecentsVibrationToken");
         if(binding)token.reset(AIBinder_new(binding,nullptr));
     }
     return service&&token;

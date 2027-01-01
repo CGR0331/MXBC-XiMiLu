@@ -4,7 +4,7 @@
 #include <string_view>
 #include <utility>
 namespace home_extra_gestures {
-inline constexpr std::string_view descriptor="com.sevtinge.hyperceiler.home.IExtraGestureSnapshot";
+inline constexpr std::string_view descriptor="com.PengPaiOS4.app.home.IExtraGestureSnapshot";
 inline constexpr int32_t snapshot_ack=0x48474531,snapshot_version=1,snapshot_query=1;
 enum class SnapshotStatus {unavailable=0,ready=1,closed=2};
 struct Snapshot {
