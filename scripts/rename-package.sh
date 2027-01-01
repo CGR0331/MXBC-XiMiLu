@@ -138,4 +138,33 @@ check "library/libhook/src/main/resources/META-INF/xposed/java_init.list" \
       "com.PengPaiOS4.app.libhook.base.XposedInitEntry" "LSPosed java_init 入口"
 check "library/libhook/build.gradle.kts" 'namespace = "com.PengPaiOS4.app.libhook"' "libhook namespace"
 
+# 外部依赖坐标保护：hyperceiler-expansion 发布在上游私有 maven，group 必须保持上游写法，
+# 否则会去找 com.PengPaiOS4.app:hyperceiler-expansion 而解析不到
+python3 - "$ROOT" "$OLD_PKG" "$NEW_PKG" <<'PY2'
+import os
+import sys
+
+root, old_pkg, new_pkg = sys.argv[1:4]
+fixes = [
+    ("gradle/libs.versions.toml",
+     '"%s:hyperceiler-expansion"' % new_pkg,
+     '"%s:hyperceiler-expansion"' % old_pkg),
+    ("settings.gradle.kts",
+     'includeGroup("%s")' % new_pkg,
+     'includeGroup("%s")' % old_pkg),
+]
+for rel, wrong, right in fixes:
+    path = os.path.join(root, rel)
+    if not os.path.isfile(path):
+        print(f"[warn] 缺少 {rel}")
+        continue
+    text = open(path, encoding="utf-8").read()
+    if wrong in text:
+        open(path, "w", encoding="utf-8", newline="").write(text.replace(wrong, right))
+        print(f"[ok] {rel}: 外部依赖坐标还原为 {right}")
+    else:
+        print(f"[ok] {rel}: 已是 {right}")
+PY2
+
+
 echo "[ok] 包名改造完成"
