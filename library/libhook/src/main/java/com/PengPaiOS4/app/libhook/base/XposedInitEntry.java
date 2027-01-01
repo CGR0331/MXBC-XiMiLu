@@ -31,7 +31,6 @@ import com.PengPaiOS4.app.common.log.ModuleLog;
 import com.PengPaiOS4.app.common.log.XposedLog;
 import com.PengPaiOS4.app.common.utils.PrefsBridge;
 import com.PengPaiOS4.app.libhook.app.CorePatch.CorePatch;
-import com.PengPaiOS4.app.libhook.rules.home.title.HomeTitleDatabaseWriter;
 import com.PengPaiOS4.app.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4;
 import com.PengPaiOS4.app.libhook.rules.home.other.NativeHomeHooksOS4;
 import com.PengPaiOS4.app.libhook.rules.systemframework.others.FlagSecure;
@@ -98,7 +97,6 @@ public class XposedInitEntry extends XposedModule {
     }
 
     private void initModule(@NonNull ModuleLoadedParam param) {
-        android.util.Log.i("PP4Entry", "onModuleLoaded process=" + param.getProcessName());
         initializeRuntime(param, true);
     }
 
@@ -111,7 +109,6 @@ public class XposedInitEntry extends XposedModule {
      */
     private void initializeRuntime(@NonNull ModuleLoadedParam param, boolean initializeEzXposed) {
         processName = param.getProcessName();
-        android.util.Log.i("PP4Entry", "runtime processName=" + processName);
         try { HookDiagnostics.bootstrap(processName,getModuleApplicationInfo().sourceDir); } catch (Throwable ignored) { /* observation only */ }
         try {
             initPrefs();
@@ -123,23 +120,6 @@ public class XposedInitEntry extends XposedModule {
         probeLauncherNativeEntry();
         if (initializeEzXposed) {
             EzXposed.initOnModuleLoaded(this, param);
-        }
-        /* 桌面自定义标题与标签探针：紧跟在 hook 运行时之后装，
-         * 不能放到 BaseLoad.init 后面——那条内部一旦抛异常，后面的入口全部不执行。 */
-        try {
-            boolean launcher = processName != null && processName.contains(LAUNCHER_PACKAGE);
-            android.util.Log.i("PP4Entry", "install step launcher=" + launcher
-                + " process=" + processName);
-            if (launcher) {
-                com.PengPaiOS4.app.libhook.rules.home.title.HomeLabelProbe.install(null);
-                android.util.Log.i("PP4Entry", "probe installed");
-                BaseHook.registerApplicationHook(null,
-                    context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
-                android.util.Log.i("PP4Entry", "attach hook registered");
-            }
-        } catch (Throwable t) {
-            android.util.Log.e("PP4Entry", "install failed", t);
-            HookDiagnostics.failure("home.labelProbe", "LABEL_PROBE", t);
         }
         BaseLoad.init(this);
         if (!runtimeInitialized) {
@@ -157,44 +137,9 @@ public class XposedInitEntry extends XposedModule {
     @Override
     public void onPackageReady(@NonNull PackageReadyParam lpparam) {
         super.onPackageReady(lpparam);
-        android.util.Log.i("PP4Entry", "onPackageReady pkg=" + lpparam.getPackageName()
-            + " first=" + lpparam.isFirstPackage());
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
         EzXposed.initOnPackageReady(lpparam);
-        if (LAUNCHER_PACKAGE.equals(lpparam.getPackageName())) {
-            applyLauncherCustomTitles();
-        }
-    }
-
-    /**
-     * 桌面（Flutter + Rust，无 dex）的图标标题只认自己的条目库，
-     * 在它读库之前把设置里的自定义标题写进去。
-     */
-    private void applyLauncherCustomTitles() {
-        try {
-            initPrefs();
-        } catch (Throwable t) {
-            HookDiagnostics.failure("module.preferences", "PREFERENCES", t);
-        }
-        Context application = currentApplication();
-        if (application == null) return;
-        try {
-            HomeTitleDatabaseWriter.apply(application);
-        } catch (Throwable t) {
-            HookDiagnostics.failure("home.titleDb", "TITLE_DB", t);
-        }
-    }
-
-    private static Context currentApplication() {
-        try {
-            Class<?> activityThread = Class.forName("android.app.ActivityThread");
-            Object app = activityThread.getMethod("currentApplication").invoke(null);
-            if (app instanceof Context) return (Context) app;
-        } catch (Throwable ignored) {
-            // 拿不到就跳过这次写入，下次桌面启动再试。
-        }
-        return null;
     }
 
     @Override
