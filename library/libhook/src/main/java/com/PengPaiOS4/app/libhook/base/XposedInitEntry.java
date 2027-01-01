@@ -122,17 +122,22 @@ public class XposedInitEntry extends XposedModule {
         if (initializeEzXposed) {
             EzXposed.initOnModuleLoaded(this, param);
         }
-        BaseLoad.init(this);
-        /* 桌面的自定义标题：进程一起来就写一次库（不依赖布局，布局快照那条作兜底）。 */
+        /* 桌面自定义标题与标签探针：紧跟在 hook 运行时之后装，
+         * 不能放到 BaseLoad.init 后面——那条内部一旦抛异常，后面的入口全部不执行。 */
         if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
-            BaseHook.registerApplicationHook(null,
-                context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
             try {
+                android.util.Log.i("PengPaiOS4Label",
+                    "entry reached process=" + processName + " pkg=" + LAUNCHER_PACKAGE);
                 com.PengPaiOS4.app.libhook.rules.home.title.HomeLabelProbe.install(null);
+                BaseHook.registerApplicationHook(null,
+                    context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
+                android.util.Log.i("PengPaiOS4Label", "install sequence done");
             } catch (Throwable t) {
+                android.util.Log.e("PengPaiOS4Label", "install failed: " + t, t);
                 HookDiagnostics.failure("home.labelProbe", "LABEL_PROBE", t);
             }
         }
+        BaseLoad.init(this);
         if (!runtimeInitialized) {
             EzXposed.onTargetReady(this::installCurrentTargetHooks);
             runtimeInitialized = true;
