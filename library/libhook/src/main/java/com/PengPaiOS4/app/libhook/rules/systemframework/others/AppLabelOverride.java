@@ -53,11 +53,7 @@ import io.github.libxposed.api.XposedInterface;
 public class AppLabelOverride extends BaseHook {
 
     private static final String TAG = "PP4LabelSys";
-    private static final String[] SOURCES = {
-        "/data/user/0/com.PengPaiOS4.app/pengpai_titles.txt",
-        "/data/system/pengpai_titles.txt",
-        "/data/local/tmp/pengpai_titles.txt"
-    };
+    private static final String SOURCE = "/data/user/0/com.PengPaiOS4.app/pengpai_titles.txt";
     private static final long TTL_MS = 30_000L;
 
     private static volatile Map<String, String> sMapping = Collections.emptyMap();
@@ -102,13 +98,8 @@ public class AppLabelOverride extends BaseHook {
         long now = SystemClock.elapsedRealtime();
         if (!force && now - sLoadedAt <= TTL_MS) return;
         Map<String, String> next = new HashMap<>();
-        String used = "none";
-        for (String source : SOURCES) {
-            File file = new File(source);
-            if (!file.canRead()) {
-                Log.w(TAG, source + " not readable");
-                continue;
-            }
+        File file = new File(SOURCE);
+        if (file.canRead()) {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 new FileInputStream(file), StandardCharsets.UTF_8))) {
                 String line;
@@ -117,17 +108,14 @@ public class AppLabelOverride extends BaseHook {
                     if (at <= 0 || at == line.length() - 1) continue;
                     next.put(line.substring(0, at).trim(), line.substring(at + 1).trim());
                 }
-                used = source;
-                break;
             } catch (Throwable t) {
-                Log.w(TAG, "read " + source + " failed: " + t);
+                Log.w(TAG, "read " + SOURCE + " failed: " + t);
             }
-        }
-        if (next.isEmpty()) {
-            Log.w(TAG, "no readable title source among " + SOURCES.length + " candidates");
+        } else {
+            Log.w(TAG, SOURCE + " not readable");
         }
         sMapping = next;
         sLoadedAt = now;
-        Log.i(TAG, "reload entries=" + next.size() + " from " + used);
+        Log.i(TAG, "reload entries=" + next.size() + " from " + SOURCE);
     }
 }
