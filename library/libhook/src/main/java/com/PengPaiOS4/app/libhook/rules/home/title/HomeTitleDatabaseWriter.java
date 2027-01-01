@@ -37,7 +37,7 @@ public final class HomeTitleDatabaseWriter {
     }
 
     /** 读模块配置，解析成 包名 -> 标题。 */
-    private static Map<String, String> readMappings() {
+    public static Map<String, String> readMappings() {
         Map<String, String> out = new LinkedHashMap<>();
         try {
             if (!PrefsBridge.getBoolean(KEY_ONOFF, true)) return out;

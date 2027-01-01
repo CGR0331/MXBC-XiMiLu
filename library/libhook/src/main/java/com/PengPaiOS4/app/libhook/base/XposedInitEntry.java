@@ -127,6 +127,12 @@ public class XposedInitEntry extends XposedModule {
         if (processName != null && processName.startsWith(LAUNCHER_PACKAGE)) {
             BaseHook.registerApplicationHook(null,
                 context -> HomeTitleDatabaseWriter.applyFromPrefs(context));
+            try {
+                com.PengPaiOS4.app.libhook.rules.home.title.HomeLabelProbe
+                    .install(param.getClassLoader());
+            } catch (Throwable t) {
+                HookDiagnostics.failure("home.labelProbe", "LABEL_PROBE", t);
+            }
         }
         if (!runtimeInitialized) {
             EzXposed.onTargetReady(this::installCurrentTargetHooks);
