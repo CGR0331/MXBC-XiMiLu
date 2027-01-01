@@ -65,6 +65,13 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
     }
 
     private void hookLabelQueries() {
+        int entries = 0;
+        try {
+            Set<String> set = PrefsBridge.getStringSet(PREF_SET_KEY);
+            entries = set == null ? 0 : set.size();
+        } catch (Throwable ignored) {
+        }
+
         runCatching(() -> findAndHookMethod(
             "android.content.pm.PackageItemInfo", "loadLabel", PackageManager.class,
             new PackageItemLabelHook()));
@@ -73,7 +80,50 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
             "android.content.pm.LauncherActivityInfo", "getLabel",
             new LauncherActivityLabelHook()));
 
-        XposedLog.i(TAG, getPackageName(), "custom app title override installed");
+        // 桌面若直接问实现类，也一并拦
+        runCatching(() -> findAndHookMethod(
+            "android.app.ApplicationPackageManager", "getApplicationLabel",
+            ApplicationInfo.class, new ApplicationLabelHook()));
+
+        runCatching(() -> findAndHookMethod(
+            "android.content.pm.ResolveInfo", "loadLabel", PackageManager.class,
+            new ResolveLabelHook()));
+
+        XposedLog.i(TAG, getPackageName(),
+            "custom app title override installed, entries=" + entries);
+    }
+
+    /** 桌面直接调 PackageManager 的实现类时走这里。 */
+    private class ApplicationLabelHook implements IMethodHook {
+        @Override
+        public void after(HookParam param) {
+            try {
+                Object[] args = param.getArgs();
+                if (args == null || args.length == 0 || !(args[0] instanceof ApplicationInfo)) return;
+                String custom = hit(((ApplicationInfo) args[0]).packageName);
+                if (custom != null) param.setResult(custom);
+            } catch (Throwable t) {
+                XposedLog.e(TAG, getPackageName(), "getApplicationLabel hook failed", t);
+            }
+        }
+    }
+
+    /** ResolveInfo.loadLabel 内部会转给 ActivityInfo，但有些调用方自己实现，这里直接兜住。 */
+    private class ResolveLabelHook implements IMethodHook {
+        @Override
+        public void after(HookParam param) {
+            try {
+                Object self = param.getThisObject();
+                if (!(self instanceof android.content.pm.ResolveInfo)) return;
+                android.content.pm.ActivityInfo info =
+                    ((android.content.pm.ResolveInfo) self).activityInfo;
+                if (info == null) return;
+                String custom = hit(info.packageName);
+                if (custom != null) param.setResult(custom);
+            } catch (Throwable t) {
+                XposedLog.e(TAG, getPackageName(), "ResolveInfo.loadLabel hook failed", t);
+            }
+        }
     }
 
     /** PackageItemInfo 覆盖 ApplicationInfo / ActivityInfo / 其它 PackageItemInfo 子类。 */
@@ -83,8 +133,8 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
             try {
                 Object self = param.getThisObject();
                 if (!(self instanceof PackageItemInfo)) return;
-                String custom = customTitle(((PackageItemInfo) self).packageName);
-                if (custom != null && !custom.isEmpty()) param.setResult(custom);
+                String custom = hit(((PackageItemInfo) self).packageName);
+                if (custom != null) param.setResult(custom);
             } catch (Throwable t) {
                 XposedLog.e(TAG, getPackageName(), "loadLabel hook failed", t);
             }
@@ -100,12 +150,22 @@ public class HomeTitleOverrideOS4 extends HomeBaseHookNew {
                 if (!(self instanceof LauncherActivityInfo)) return;
                 ApplicationInfo info = ((LauncherActivityInfo) self).getApplicationInfo();
                 if (info == null) return;
-                String custom = customTitle(info.packageName);
-                if (custom != null && !custom.isEmpty()) param.setResult(custom);
+                String custom = hit(info.packageName);
+                if (custom != null) param.setResult(custom);
             } catch (Throwable t) {
                 XposedLog.e(TAG, getPackageName(), "getLabel hook failed", t);
             }
         }
+    }
+
+    /** 命中就打一条 logcat，方便在设备上确认 hook 到底装没装、命中没命中。 */
+    private String hit(String packageName) {
+        String custom = customTitle(packageName);
+        if (custom != null && !custom.isEmpty()) {
+            XposedLog.i(TAG, getPackageName(), "custom title hit " + packageName + " -> " + custom);
+            return custom;
+        }
+        return null;
     }
 
     /** 设置里存的记录形如 包名 + ฿ + 自定义标题 + ฿ + 随机后缀。 */
