@@ -99,7 +99,7 @@ public class AppLabelOverride extends BaseHook {
         if (!force && now - sLoadedAt <= TTL_MS) return;
         Map<String, String> next = new HashMap<>();
         File file = new File(SOURCE);
-        if (file.isReadable()) {
+        if (file.canRead()) {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 new FileInputStream(file), StandardCharsets.UTF_8))) {
                 String line;
