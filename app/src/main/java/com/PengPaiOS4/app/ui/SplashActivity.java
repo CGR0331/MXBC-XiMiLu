@@ -25,7 +25,6 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 
 import com.PengPaiOS4.app.home.safemode.AppCrashStore;
-import com.PengPaiOS4.app.provision.activity.DefaultActivity;
 
 import fan.appcompat.app.AppCompatActivity;
 import fan.provision.OobeUtils;
@@ -46,15 +45,12 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
 
-        Intent intent;
-        // 根据逻辑分发
-        if (OobeUtils.isProvisioned(this)) {
-            // 跳转到主页
-            intent = new Intent(this, HomePageActivity.class);
-        } else {
-            // 跳转到引导页
-            intent = new Intent(this, DefaultActivity.class);
+        /* 首次启动不再走 OOBE 引导与确认流程，直接进主页并标记为已完成。 */
+        try {
+            OobeUtils.setProvisioned(this, true);
+        } catch (Throwable ignored) {
         }
+        Intent intent = new Intent(this, HomePageActivity.class);
         startActivity(intent);
         // 3. 必须 finish，否则用户按返回键会回到空白的 Splash 页面
         finish();

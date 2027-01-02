@@ -48,8 +48,8 @@ android {
         applicationId = namespace
         minSdk = 35
         targetSdk = 37
-        versionCode = gitVersionCode
-        versionName = "2.11.171"
+        versionCode = 666666
+        versionName = "4.0.2"
 
         val buildTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss").apply {
             timeZone = TimeZone.getTimeZone("Asia/Shanghai")
